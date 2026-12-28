@@ -1565,7 +1565,7 @@ return { figProfil, figCourbe, figPhases, figMohrSol, renderFigure };
     const open = unlocked(n), m = mastery(n);
     let h = `<header class="ch-h bleed"><div class="ch-x"></div><div class="ch-t"><p class="kicker"><a href="#cours">Cours</a> / chapitre ${n}, terrain : ${TERRAIN[n]}</p><h1>${esc(c.title)}</h1>`;
     if (c.cref) h += `<p class="src">Référence : ${esc(c.cref)}</p>`;
-    h += `<div class="meta"><span class="badge acc">Maîtrise ${pct(m.p, 1)} %</span><span class="badge">${m.sOk}/${m.sN} STOP</span>${pdfBtn(`ch${n}`, 'Télécharger le chapitre en PDF', 'pri')}</div></div></header>`;
+    h += `<div class="meta"><span class="badge acc">Maîtrise ${pct(m.p, 1)} %</span><span class="badge">${m.sOk}/${m.sN} STOP</span><span class="badge" id="mem-n" data-n="${n}"></span>${pdfBtn(`ch${n}`, 'Télécharger le chapitre en PDF', 'pri')}</div></div></header>`;
     if (!open) return h + `<div class="card flat"><p>Ce chapitre s'ouvre quand le chapitre ${n - 1} atteint 80 % de maîtrise (actuellement ${pct(mastery(n - 1).p, 1)} %).</p><div class="row"><button type="button" class="btn pri" data-act="unlock" data-n="${n}">Ouvrir quand même</button><a class="btn" href="#cours-ch${n - 1}">Aller au chapitre ${n - 1}</a></div></div>`;
     S.last = { hash: `#cours-ch${n}`, label: `Chapitre ${n} : ${c.title}` }; save();
     if (c.toc && c.toc.length > 2) h += `<details class="toc"><summary>Sommaire du chapitre</summary><ul>${c.toc.map((t) => `<li><a href="#cours-ch${n}?sec=${esc(t.id)}">${t.h}</a></li>`).join('')}</ul></details>`;
@@ -1596,6 +1596,9 @@ return { figProfil, figCourbe, figPhases, figMohrSol, renderFigure };
   }
   VIEWS.chap.after = (r) => {
     for (const el of $$('.stop', main)) paintStop(el);
+    MM = null;
+    for (const el of $$('.mem', main)) memPaint(el);
+    memBadge();
     const sid = r.params.get('stop');
     if (sid) {
       const el = $(`.stop[data-stop="${cssq(sid)}"]`, main);
@@ -1617,6 +1620,369 @@ return { figProfil, figCourbe, figPhases, figMohrSol, renderFigure };
     a.hidden = false;
     $('.stop-act', el).hidden = true;
     images(a); typesetNow(a);
+  }
+
+  // ================================================================ retenir une partie : lire, texte à trous, premières lettres, feuille
+  // Dans data.json : <div class="mem" id="ch1-m1" data-t="titre"> ferme une partie ; data-m="titre du point" marque ce qui est à retenir ;
+  // <span class="nt"> entoure les remarques sur les sources, laissées de côté ici. Le texte est toujours celui du cours.
+  const MEM_ST = [['lire', 'Lire'], ['trous', 'Texte à trous'], ['lettres', 'Premières lettres'], ['feuille', 'Sur ma feuille']];
+  const MEM_REF = /\s*\((?:[^()]|\([^()]*\))*?(?:diapo|poly\b|polycopié|PDF|(?<!en )\bcours\b|ajouté|reconstitué|texte extrait|§|\bchap|\bfigure[\s)]|partie \d°)(?:[^()]|\([^()]*\))*\)/g;
+  const MEM_LEAD = /(^\s*|[.;:]\s+)(?:Le (?:même )?|le |L['’]ancien )(?:poly|polycopié)(?: 2026-27)?,?\s+(?::\s*|(?:précise|ajoute|explique|commente|justifie|note|écrit|rappelle|donne(?! à)|détaille|définit)(?: aussi| juste avant)?\s*(?::\s*)?)(\p{Ll}?)/gu;
+  const MEM_STOP = new Set(('a à ai au aux avec afin ainsi alors après assez aucun aucune aussi autre autres avant avoir bien c car ce ceci cela celle celles celui cependant ces cet cette ceux chacun chacune chaque chez ci comme comment contre d dans de déjà depuis des dès deux donc dont du elle elles en encore enfin entre environ est et étant été etc être eu eux faire fait faut fois font haut ici il ils j jusque l la là laquelle le lequel les lesquels lesquelles leur leurs lors lorsque lui m mais même mêmes moins n ne ni non nos notre nous on ont or ou où par parce parfois part pas pendant peu peut peuvent plus plusieurs pour pourquoi pourtant puis puisque qu quand que quel quelle quelles quelque quelques quels qui quoi s sa sans sauf se selon ses seul seule seulement si sinon soit son sont sous souvent suite sur t tel telle telles tels toujours tous tout toute toutes très trois un une unes uns vaut vers voir vu y c\'est-à-dire c-à-d celles-ci celui-ci celle-ci ceux-ci doit doivent sera seront était étaient ayant dit dite dits cours exemple exemples remarque attention insiste unité unités sens note noté notée etc abaque poly polycopié diapo figure').split(' ').map(norm));
+  const MEM_UNIT = new Set('µm μm nm mm cm m km kN kPa MPa GPa Pa N kg g mg t s h min j kJ MJ J °C mL cl L'.split(' '));
+  const MEM_KIND = { def: 'Définition', conv: 'Convention', attention: 'Attention', thm: 'À retenir' };
+  const MEMC = new Map(); // chapitre -> blocs
+  let MM = null; // séance ouverte
+  let MEM_KEY = null;
+  const memPref = () => Object.assign({ scope: 'e', lv: 1, how: 'ecrire' }, S.memo || {});
+  const memTxt = (s) => String(s).replace(/['’]$/, '');
+
+  // nettoyage d'un morceau de cours : on garde le texte, on enlève les renvois aux documents
+  function memClean(el) {
+    const e = el.cloneNode(true);
+    e.removeAttribute('id'); delete e.dataset.m;
+    for (const x of $$('.box-h', e)) x.remove();
+    for (const x of $$('.nt', e)) { // si la remarque ouvrait une phrase, la suite prend la majuscule
+      const n = x.nextSibling, b = x.previousSibling, av = b ? b.textContent : '';
+      if (n && n.nodeType === 3 && (!av.trim() || /[.!?»]\s*$/.test(av)) && !/^\s*\(/.test(x.textContent)) n.nodeValue = n.nodeValue.replace(/^\s*(\p{Ll})/u, (m) => ` ${m.trim().toUpperCase()}`);
+      x.remove();
+    }
+    e.normalize();
+    const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n; const T = [];
+    while ((n = w.nextNode())) if (!n.parentElement.closest('.tex, code')) T.push(n);
+    for (const t of T) t.nodeValue = t.nodeValue.replace(MEM_REF, '').replace(MEM_LEAD, (m, p, l) => p + (/;/.test(p) ? l : l.toUpperCase())).replace(/\s+/g, ' ').replace(/ ([,.)])/g, '$1').replace(/\(\s+/g, '(').replace(/([,;:.]) ?([;.])/g, '$2');
+    for (const x of $$('p, li, strong, em', e)) if (!x.textContent.trim() && !$('.tex', x)) x.remove();
+    if (e.tagName === 'P' && e.lastChild && e.lastChild.nodeType === 3) e.lastChild.nodeValue = e.lastChild.nodeValue.replace(/\s*:\s*$/, '.');
+    return e;
+  }
+  const memBox = (x) => (x.classList.contains('box') ? x.className.replace(/.*box-(\w+).*/, '$1') : '');
+  function memTitle(x) { const h = $('.box-h', x); if (!h) return ''; const c = h.cloneNode(true); for (const k of $$('.box-k', c)) k.remove(); return c.innerHTML.replace(MEM_REF, '').trim(); }
+  function memKind(x) {
+    const b = memBox(x);
+    if (b === 'thm' && $('.tex.d', x)) return 'Formule';
+    if (b) return MEM_KIND[b] || 'À retenir';
+    return x.matches('ul, ol') ? 'À citer' : x.matches('.tbl') ? 'Tableau' : 'À expliquer';
+  }
+  function memOf(ch) {
+    if (MEMC.has(ch)) return MEMC.get(ch);
+    const c = CHI.get(ch), out = [];
+    if (c) {
+      const body = new DOMParser().parseFromString(c.html, 'text/html').body, stops = new Map($$('.stop', body).map((s) => [s.dataset.stop, s]));
+      let cur = [];
+      for (const x of Array.from(body.children)) {
+        if (!x.classList.contains('mem')) { cur.push(x); continue; }
+        const M = { id: x.id, ch, t: x.dataset.t, f: [], g: null, src: cur, q: [] };
+        for (const y of cur) if (y.dataset.m) M.f.push({ t: y.dataset.m, k: memKind(y), b: memBox(y), el: memClean(y) });
+        const ids = x.dataset.stops ? x.dataset.stops.split(' ') : cur.filter((y) => y.matches('.stop')).map((y) => y.dataset.stop);
+        for (const id of ids) {
+          const s = stops.get(id); if (!s) continue;
+          const q = $('.stop-h', s).cloneNode(true), a = $('.stop-a', s).cloneNode(true);
+          for (const k of $$('.stop-tag', q)) k.remove(); for (const k of $$('.stop-eval', a)) k.remove();
+          a.hidden = false; M.q.push({ t: q.innerHTML.trim(), k: 'Question', el: memClean(a), stop: id });
+        }
+        out.push(M); cur = [];
+      }
+    }
+    MEMC.set(ch, out);
+    return out;
+  }
+  // « Toute la partie » : tout le texte courant, regroupé par titre
+  function memAll(M) {
+    if (M.g) return M.g;
+    const G = []; let g = null;
+    for (const x of M.src) {
+      if (/^H[234]$/.test(x.tagName)) { if (x.tagName !== 'H2' || !g || g.el.children.length) { g = { t: x.innerHTML.replace(MEM_REF, ''), k: 'Texte du cours', el: document.createElement('div') }; G.push(g); } else g.t = x.innerHTML.replace(MEM_REF, ''); continue; }
+      if (x.matches('figure, .stop, .srcs, hr, .box-demo, .box-exemple, .box-schema, [data-nt]')) continue;
+      if (/Projet fil rouge/.test(memTitle(x)) || /^\s*(Poly 2026-27|Plan du cours|Correspondance)/.test(x.textContent)) continue;
+      const e = memClean(x), t = memTitle(x);
+      if (!e.textContent.trim()) continue;
+      if (!g) { g = { t: esc(M.t), k: 'Texte du cours', el: document.createElement('div') }; G.push(g); }
+      if (t) { const p = document.createElement('p'); p.className = 'kp'; p.innerHTML = `<strong>${t}</strong>`; g.el.appendChild(p); while (e.firstChild) g.el.appendChild(e.firstChild); } else g.el.appendChild(e);
+    }
+    M.g = G.filter((z) => z.el.children.length);
+    return M.g;
+  }
+  const memFind = (id) => memOf(+id.slice(2, id.indexOf('-'))).find((m) => m.id === id);
+
+  // ---- mots
+  const MEM_TOK = /[\p{L}\d₀-₉⁰¹²³⁴-⁹]+(?:[.,]\d+)*(?:-[\p{L}\d]+)*['’]?/gu;
+  function memKeys() { // vocabulaire du cours : tout ce qui y est écrit en gras
+    if (MEM_KEY) return MEM_KEY;
+    MEM_KEY = new Set();
+    for (const c of CHAPS) for (const m of String(c.html).matchAll(/<strong>([\s\S]*?)<\/strong>| data-m="([^"]*)"/g)) for (const t of strip(m[1] || m[2]).matchAll(MEM_TOK)) { const w = norm(t[0]); if (w.length > 3 && !MEM_STOP.has(w)) MEM_KEY.add(w); }
+    return MEM_KEY;
+  }
+  function memWords(root) { // [{n: nœud, i, w, cand, num, bold}]
+    const L = [], w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) {
+      const p = n.parentElement; if (p.closest('.tex, code, .kp, th')) continue;
+      const bold = !!p.closest('strong');
+      for (const m of n.nodeValue.matchAll(MEM_TOK)) {
+        const t = m[0], el = /['’]$/.test(t), num = /^\d/.test(t) && !/\p{L}/u.test(t), unit = MEM_UNIT.has(t.replace(/[⁰¹²³⁴-⁹]+$/, '')) && (t !== 't' || /\d\s*$/.test(n.nodeValue.slice(0, m.index)));
+        L.push({ n, i: m.index, w: t, num, bold, vis: el || unit || (!num && Array.from(t).length < 2), cand: !el && !unit && (num || (t.length > 2 && !MEM_STOP.has(norm(t)))) });
+      }
+    }
+    return L;
+  }
+  function memPick(L, lv, miss) {
+    const K = memKeys(), C = L.map((x, i) => i).filter((i) => L[i].cand);
+    if (lv >= 3) return new Set(C);
+    const quota = Math.min(C.length, Math.max(2, Math.round(L.length * (lv === 1 ? 0.13 : 0.27)))), gap = lv === 1 ? 2 : 1, seen = {}, out = new Set();
+    const sc = C.map((i) => { const x = L[i], w = norm(x.w); return [i, (miss.has(w) ? 9 : 0) + (x.bold ? 3 : 0) + (K.has(w) ? 1.6 : 0) + (x.num ? 1.4 : Math.min(1.2, w.length / 9)) + Math.random() * 2.4, w]; }).sort((a, b) => b[1] - a[1]);
+    for (const strict of [true, false]) for (const [i, , w] of sc) {
+      if (out.size >= quota) break;
+      if (out.has(i) || (strict && seen[w])) continue;
+      let near = false; for (let k = 1; k <= gap; k++) if (out.has(i - k) || out.has(i + k)) near = true;
+      if (near) continue;
+      out.add(i); seen[w] = 1;
+    }
+    return out;
+  }
+  // remplace les mots choisis ; la ponctuation qui suit reste collée au mot
+  function memSwap(L, make) {
+    const by = new Map(); for (const x of L) { if (!by.has(x.n)) by.set(x.n, []); by.get(x.n).push(x); }
+    for (const [n, xs] of by) {
+      const s = n.nodeValue, f = document.createDocumentFragment(); let p = 0, any = false;
+      xs.forEach((x, j) => {
+        const el = make(x); if (!el || x.i < p) return;
+        any = true;
+        let a = x.i, b = x.i + x.w.length;
+        const prev = xs[j - 1]; if (prev && prev.i + prev.w.length === a && /['’]$/.test(prev.w) && prev.i >= p) a = prev.i;
+        while (a > p && /[(«„\u00a0]/.test(s[a - 1])) a--;
+        const m = /^(?:\u00a0?[;:!?»%]|[,.)\]…])+/.exec(s.slice(b)), pu = m ? m[0] : '';
+        f.append(s.slice(p, a));
+        const nw = document.createElement('span'); nw.className = 'nw'; nw.append(s.slice(a, x.i), el, pu); f.append(nw);
+        p = b + pu.length;
+      });
+      if (any) { f.append(s.slice(p)); n.replaceWith(f); }
+    }
+  }
+
+  // ---- formules : on montre le premier membre, la suite est à retrouver
+  const TX_REL = /^(?:\\(?:approx|simeq|cong|leqslant|geqslant|leq|geq|le|ge|equiv|propto|sim|to|rightarrow|neq|ne|gg|ll)(?![a-zA-Z])|=|<|>)/;
+  const TX_SEP = /^(?:\\(?:qquad|quad|Longrightarrow|Rightarrow|Leftrightarrow|Longleftrightarrow|iff)(?![a-zA-Z])|\\\\)/;
+  function texSplit(s) {
+    const segs = []; let d = 0, i = 0, st = 0, rel = [];
+    const end = (e) => { segs.push({ s: s.slice(st, e), rel: rel.map(([a, b]) => [a - st, b - st]) }); rel = []; };
+    while (i < s.length) {
+      const r = s.slice(i); let m;
+      if ((m = /^\\(?:begin|left)(?![a-zA-Z])/.exec(r))) { d++; i += m[0].length; continue; }
+      if ((m = /^\\(?:end|right)(?![a-zA-Z])/.exec(r))) { d--; i += m[0].length; continue; }
+      if (d === 0 && (m = TX_SEP.exec(r))) { end(i); if (/arrow|iff/.test(m[0])) segs.push({ op: m[0] }); i += m[0].length; st = i; continue; }
+      if (d === 0 && (m = TX_REL.exec(r))) { rel.push([i, i + m[0].length]); i += m[0].length; continue; }
+      if ((m = /^\\(?:[a-zA-Z]+|.)/.exec(r))) { i += m[0].length; continue; }
+      if (s[i] === '{') d++; else if (s[i] === '}') d--;
+      i++;
+    }
+    end(s.length);
+    return segs.filter((x) => x.op || (x.s.trim() && !/^\s*(\\[ ,;])*\(\d+[a-z]?\)\s*$/.test(x.s)));
+  }
+  const texNum = (s) => !/[A-Za-zΑ-ω]/.test(s.replace(/\\text\{[^{}]*\}/g, '').replace(/\\(?:cdot|times|dfrac|frac|pi|circ|approx|left|right|[,;: ])/g, ''));
+  function memTex(el) {
+    const tex = el.textContent.trim(), D = el.classList.contains('d'), segs = texSplit(tex);
+    if (!segs.some((x) => x.rel && x.rel.length) && !(D && /\\begin/.test(tex))) return false;
+    const box = document.createElement('span'); box.className = D ? 'fx-d' : 'fx-i';
+    const show = (t) => { const e = document.createElement('span'); e.className = 'tex'; e.textContent = (D ? '\\displaystyle ' : '') + t; return e; };
+    const hole = (t) => { const f = document.createDocumentFragment(), b = document.createElement('button'), r = show(t); b.type = 'button'; b.className = 'fh'; b.dataset.act = 'mem-fx'; b.textContent = '?'; b.setAttribute('aria-label', 'Montrer la suite de la formule'); r.classList.add('fh-r'); r.hidden = true; f.append(b, r); return f; };
+    for (const x of segs) {
+      const g = document.createElement('span'); g.className = 'fx-g';
+      if (x.op) g.append(show(x.op));
+      else if (!x.rel.length) g.append(/\\begin/.test(x.s) ? hole(x.s) : show(x.s));
+      else {
+        const pr = /^(\s*\()([\s\S]*)(\)\s*)$/.exec(x.s), wrap = pr && !/[()]/.test(pr[2]), o = wrap ? pr[1].length : 0; // (W_a = 0) : les parenthèses restent visibles
+        if (wrap) { g.append(show('(')); x.s = pr[2]; x.rel = x.rel.map(([m, n]) => [m - o, n - o]); }
+        const [a, b] = x.rel[0], L = x.s.slice(0, a), R = x.s.slice(b);
+        if (!L.trim()) g.append(show(`${x.s.slice(a, b)} {}`), hole(R));
+        else if (texNum(L) && x.rel.length > 1) { const [c, e] = x.rel[1]; g.append(hole(L), show(`{} ${x.s.slice(a, c)} ${x.s.slice(c, e)} {}`), hole(x.s.slice(e))); }
+        else g.append(show(`${L} ${x.s.slice(a, b)} {}`), hole(R));
+        if (wrap) g.append(show(')'));
+      }
+      box.append(g, ' ');
+    }
+    el.replaceWith(box);
+    return true;
+  }
+
+  // ---- fabrication des textes masqués
+  const memW = (w) => Math.max(1.5, Array.from(w).length * 0.56 + 0.7).toFixed(2);
+  function memHoles(root, lv, how, miss) {
+    const L = memWords(root), P = memPick(L, lv, miss), idx = new Map(L.map((x, i) => [x, i]));
+    memSwap(L, (x) => {
+      if (!P.has(idx.get(x))) return null;
+      const w = x.w, e = document.createElement(how === 'ecrire' ? 'input' : 'button');
+      e.className = 'tr'; e.dataset.w = w; e.style.width = `${memW(w)}em`;
+      if (how === 'ecrire') {
+        e.type = 'text'; e.autocomplete = 'off'; e.spellcheck = false; e.setAttribute('autocapitalize', 'off'); e.setAttribute('autocorrect', 'off'); e.setAttribute('enterkeyhint', 'next');
+        if (x.num) e.inputMode = 'decimal';
+        e.setAttribute('aria-label', x.num ? 'Nombre manquant' : `Mot manquant, ${w.length} lettres`);
+      } else { e.type = 'button'; e.dataset.act = 'mem-mot'; e.setAttribute('aria-label', 'Montrer le mot manquant'); }
+      return e;
+    });
+    const F = $$('.tex', root).filter((t) => !t.closest('th, .kp'));
+    F.forEach((t) => { if (lv >= 3 || Math.random() < (lv === 1 ? 0.34 : 0.67)) memTex(t); });
+  }
+  function memFirst(root) {
+    memSwap(memWords(root), (x) => {
+      if (x.vis) return null;
+      const box = document.createElement('span'); box.className = 'plw';
+      x.w.split('-').forEach((w, i) => {
+        if (i) box.append('-');
+        if (!w) return;
+        const e = document.createElement('span'), ch = Array.from(w); e.className = 'pl'; e.dataset.w = w; e.dataset.act = 'mem-pl';
+        const k = x.num ? 0 : 1; e.append(ch.slice(0, k).join(''));
+        if (ch.length > k) { const u = document.createElement('i'); u.style.width = `${((ch.length - k) * 0.5).toFixed(2)}em`; e.append(u); }
+        box.append(e);
+      });
+      return box;
+    });
+    for (const t of $$('.tex', root)) if (!t.closest('th, .kp')) memTex(t);
+  }
+
+  // ---- affichage
+  function memPct(p, st) {
+    if (!p) return 0;
+    if (st === 'lire') return Math.min(1, (p.r || 0) / 3);
+    const x = p[st]; return x && x.n ? x.ok / x.n : 0;
+  }
+  function memState(p, st) {
+    if (st === 'lire') return p && p.r ? `${Math.min(p.r, 3)} sur 3` : '';
+    const x = p && p[st]; if (!x) return '';
+    return `${x.ok} sur ${x.n}`;
+  }
+  const memKept = (p) => memPct(p, 'feuille') >= 0.8;
+  function memPaint(box) {
+    const M = memFind(box.id); if (!M || !M.f.length) return;
+    const p = (S.mem || {})[M.id], cur = MM && MM.id === M.id ? MM.st : '';
+    const sub = { lire: 'Trois lectures, du sens au mot à mot', trous: 'Complète les mots qui manquent', lettres: 'Dis la phrase avec la 1re lettre de chaque mot', feuille: 'Écris tout de mémoire, puis compare' };
+    let h = $('.mem-top', box);
+    if (!h) {
+      box.innerHTML = '<div class="mem-top"></div><div class="mem-b" hidden></div>'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', `Retenir : ${M.t}`); h = $('.mem-top', box);
+    }
+    h.innerHTML = `<div class="mem-h"><b>Retenir cette partie</b><span>${esc(M.t)}</span>${memKept(p) ? '<em class="badge ok">retenue</em>' : ''}</div><ol class="mem-s">${MEM_ST.map(([k, l]) => { const v = memPct(p, k); return `<li><button type="button" data-act="mem-st" data-st="${k}" aria-expanded="${cur === k}" class="${cur === k ? 'on' : ''}"><i aria-hidden="true"><u style="transform:scaleY(${v.toFixed(3)})"></u></i><span><b>${l}</b><small>${sub[k]}</small></span><em>${memState(p, k)}</em></button></li>`; }).join('')}</ol>`;
+  }
+  const memSave = (id, k, v) => { S.mem = S.mem || {}; const p = S.mem[id] = S.mem[id] || {}; if (k === 'r') p.r = v; else p[k] = Object.assign({ d: now() }, v); save(); memBadge(); };
+  function memBadge() {
+    const b = $('#mem-n', main); if (!b) return; const L = memOf(+b.dataset.n);
+    b.textContent = `${L.filter((m) => memKept((S.mem || {})[m.id])).length}/${L.length} parties retenues`;
+  }
+  const memList = () => { const M = memFind(MM.id), L = MM.st !== 'feuille' && memPref().scope === 't' && !MM.only ? memAll(M) : M.f; return MM.st === 'feuille' ? L.concat(M.q) : L; };
+  const memBar = (h) => `<div class="mem-bar">${h}</div>`;
+  const chipRow = (lab, act, cur, opts) => `<div class="mem-o ${act}"><span id="mo-${act}">${lab}</span><div class="mem-seg" role="group" aria-labelledby="mo-${act}">${opts.map(([v, l]) => `<button type="button" class="chip${String(cur) === String(v) ? ' on' : ''}" aria-pressed="${String(cur) === String(v)}" data-act="${act}" data-v="${v}">${l}</button>`).join('')}</div></div>`;
+  const memAct = (a, l, c = '') => `<button type="button" class="btn ${c}" data-act="${a}">${l}</button>`;
+  const memFiche = (x, i, foot = '') => `<article class="mf" data-i="${i}"><header><small>${x.k}</small><h4>${x.t}</h4></header><div class="mf-b"></div><footer>${foot}</footer></article>`;
+
+  function memOpen(id, st, only) {
+    const old = MM && MM.id !== id && document.getElementById(MM.id);
+    MM = { id, st, only: only || null, res: new Map(), n: 0, ok: 0, aid: [], miss: (MM && MM.id === id && MM.miss) || new Set(), cmp: false };
+    if (old) { $('.mem-b', old).hidden = true; $('.mem-b', old).innerHTML = ''; memPaint(old); }
+    memDraw(true);
+  }
+  function memDraw(go) {
+    const box = document.getElementById(MM.id); if (!box) return;
+    memPaint(box);
+    const b = $('.mem-b', box), P = memPref(), L = memList(), p = (S.mem || {})[MM.id] || {}, st = MM.st;
+    b.hidden = false; b.dataset.st = st;
+    const keep = L.map((x, i) => i).filter((i) => !MM.only || MM.only.has(i));
+    const scope = MM.only ? '' : chipRow('Texte', 'mem-sc', P.scope, [['e', 'Essentiel'], ['t', 'Toute la partie']]);
+    let h = '';
+    if (st === 'lire') {
+      const r = Math.min(p.r || 0, 3), n = Math.min(r + 1, 3);
+      const how = ['Lis lentement et en entier. Le but est de comprendre chaque phrase, pas de l\'apprendre.', 'Lis à voix haute, en appuyant sur les mots en gras.', 'Avant chaque point, lis seulement son titre, essaie de dire la suite, puis lis pour vérifier.'];
+      h = `<div class="mem-i"><p><b>Lecture ${n} sur 3.</b> ${how[n - 1]}</p>${scope}</div>${keep.map((i) => memFiche(L[i], i)).join('')}<div class="mem-e">${r >= 3 ? `<p>Les trois lectures sont faites.</p><div class="row">${memAct('mem-next', 'Passer au texte à trous', 'pri')}${memAct('mem-lu', 'Compter une lecture de plus')}</div>` : `<div class="row">${memAct('mem-lu', `J'ai fini la lecture ${n}`, 'pri')}</div>`}</div>`;
+    } else if (st === 'trous') {
+      const w = P.how === 'ecrire';
+      h = `<div class="mem-i"><p>${w ? 'Écris les mots qui manquent. Un mot juste se valide tout seul ; les accents et les majuscules ne comptent pas.' : 'Dis le mot qui manque, puis touche le trou pour vérifier.'} Pour une formule, écris la suite sur une feuille avant de toucher le « ? ».</p><div class="mem-os">${chipRow('Trous', 'mem-lv', P.lv, [[1, 'Peu'], [2, 'Moitié'], [3, 'Presque tous']])}${chipRow('Réponse', 'mem-how', P.how, [['ecrire', "J'écris"], ['tete', 'De tête']])}${scope}</div></div>${memBar(w ? `<b id="mem-c"></b><span></span>${memAct('mem-ind', 'Indice', 'sm')}${memAct('mem-mot1', 'Voir le mot', 'sm')}` : '<b id="mem-c"></b>')}${keep.map((i) => memFiche(L[i], i, w ? '' : memAct('mem-ver', 'Vérifier', 'sm'))).join('')}<div class="mem-e">${w ? `<div class="row">${memAct('mem-tout', 'Tout montrer')}${memAct('mem-re', "D'autres trous")}</div>` : ''}</div>`;
+    } else if (st === 'lettres') {
+      h = `<div class="mem-i"><p>Il ne reste que la première lettre de chaque mot. Dis la phrase entière, puis vérifie. Touche un mot si tu bloques.</p>${scope}</div>${memBar('<b id="mem-c"></b>')}${keep.map((i) => memFiche(L[i], i, memAct('mem-ver', 'Vérifier', 'sm'))).join('')}<div class="mem-e"></div>`;
+    } else if (!MM.cmp) {
+      h = `<div class="mem-i"><p>Ferme le cours et prends une feuille. Pour chaque point, écris tout ce que tu sais : la définition, la formule avec le sens de chaque lettre, et l'idée avec tes propres mots.</p></div><ol class="mem-l">${keep.map((i) => `<li><small>${L[i].k}</small><span>${L[i].t}</span></li>`).join('')}</ol><div class="mem-e"><div class="row">${memAct('mem-cmp', "J'ai fini, je compare", 'pri')}</div></div>`;
+    } else {
+      h = `<div class="mem-i"><p>Compare ta feuille au cours, point par point. Sois sévère : une condition ou une unité oubliée, c'est « il en manque ».</p></div>${memBar('<b id="mem-c"></b>')}${keep.map((i) => memFiche(L[i], i, `<span>Sur ta feuille :</span><button type="button" class="btn sm ok" data-act="mem-j" data-v="1">Tout y est</button><button type="button" class="btn sm ko" data-act="mem-j" data-v="0">Il en manque</button>`)).join('')}<div class="mem-e"></div>`;
+    }
+    b.innerHTML = h;
+    for (const f of $$('.mf', b)) memFill(f, L[+f.dataset.i], st);
+    typeset(b); MM.total = keep.length;
+    if (st === 'trous' && P.how === 'ecrire') MM.total = $$('input.tr', b).length;
+    memCount();
+    if (go) { const y = $('.mem-b', box).getBoundingClientRect().top + scrollY - 150; scrollTo({ top: Math.max(0, y), behavior: 'instant' }); }
+  }
+  function memFill(f, x, st, full) {
+    const P = memPref(), z = $('.mf-b', f), e = x.el.cloneNode(true), box = document.createElement('div');
+    if (e.classList.contains('box') || e.classList.contains('stop-a') || (e.tagName === 'DIV' && !e.className)) while (e.firstChild) box.appendChild(e.firstChild); else box.appendChild(e);
+    nbsp(box);
+    if (!full && st === 'trous') memHoles(box, P.lv, P.how, MM.miss);
+    if (!full && st === 'lettres') memFirst(box);
+    z.replaceChildren(...Array.from(box.childNodes));
+    if (full) typesetNow(f);
+  }
+  function memCount() {
+    const c = $('#mem-c'); if (!c || !MM) return;
+    const w = MM.st === 'trous' && memPref().how === 'ecrire';
+    if (w) c.textContent = `${MM.n} mot${MM.n > 1 ? 's' : ''} sur ${MM.total}`; else c.textContent = `${MM.res.size} point${MM.res.size > 1 ? 's' : ''} sur ${MM.total}`;
+  }
+  function memEnd(h) { const z = $('.mem-e', document.getElementById(MM.id)); z.innerHTML = `<div class="mem-r" role="status">${h}</div>`; memPaint(document.getElementById(MM.id)); z.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+  const memNextBtn = (c = 'pri') => { const i = MEM_ST.findIndex((s) => s[0] === MM.st), nx = MEM_ST[i + 1]; return nx ? memAct('mem-next', { trous: 'Passer au texte à trous', lettres: 'Passer aux premières lettres', feuille: 'Passer à la feuille' }[nx[0]], c) : ''; };
+
+  // texte à trous, au clavier
+  const memSame = (a, b) => { const f = (s) => norm(String(s).trim().replace(/['’]/g, '').replace(/œ/g, 'oe').replace(/μ/g, 'µ')).replace(/(\d)\.(?=\d)/g, '$1,'); return f(a) === f(b); };
+  function memNear(a, b) { // une faute de frappe tolérée dans un mot long
+    a = norm(a.trim()); b = norm(b); if (b.length < 6 || /\d/.test(b) || Math.abs(a.length - b.length) > 1) return false;
+    let i = 0; while (i < a.length && a[i] === b[i]) i++;
+    let j = 0; while (j < a.length - i && j < b.length - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+    const x = a.length - i - j, y = b.length - i - j; return (x <= 1 && y <= 1) || (x === 2 && y === 2 && a[i] === b[i + 1] && a[i + 1] === b[i]);
+  }
+  const memLeft = () => $$('input.tr', document.getElementById(MM.id));
+  function memSolve(inp, aid, move = true) {
+    const all = memLeft(), k = all.indexOf(inp), nx = all[k + 1] || all.find((x) => x !== inp);
+    aid = aid || inp.dataset.a === '1';
+    const s = document.createElement('span'); s.className = `tr-ok${aid ? ' aid' : ''}`; s.textContent = inp.dataset.w;
+    MM.n++; if (aid) { MM.aid.push(inp.dataset.w); MM.miss.add(norm(inp.dataset.w)); } else { MM.ok++; MM.miss.delete(norm(inp.dataset.w)); }
+    if (move && nx) { MM.cur = nx; nx.focus({ preventScroll: false }); }
+    inp.replaceWith(s); memCount();
+    if (!memLeft().length) memTrousEnd();
+  }
+  function memTrousEnd() {
+    for (const x of $$('.mem-bar .btn', document.getElementById(MM.id))) x.remove();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    memSave(MM.id, 'trous', { ok: MM.ok, n: MM.total, lv: memPref().lv });
+    const u = [...new Set(MM.aid)];
+    memEnd(`<p><b>${MM.ok} mot${MM.ok > 1 ? 's' : ''} sur ${MM.total} trouvé${MM.ok > 1 ? 's' : ''} sans aide.</b>${u.length ? ` Mots à revoir : ${u.slice(0, 24).map(esc).join(', ')}${u.length > 24 ? '…' : ''}. Ils reviendront dans les prochains trous.` : memPref().lv < 3 ? ' Rien à revoir : essaie avec plus de trous.' : ' Rien à revoir.'}</p><div class="row">${memNextBtn(MM.ok / MM.total >= 0.7 ? 'pri' : '')}${memAct('mem-re', 'Recommencer avec d\'autres trous', MM.ok / MM.total >= 0.7 ? '' : 'pri')}</div>`);
+  }
+  function memTry(inp, move) {
+    const v = inp.value; if (!v.trim()) return false;
+    if (memSame(v, inp.dataset.w) || memNear(v, inp.dataset.w)) { memSolve(inp, false, move); return true; }
+    inp.classList.add('ko'); inp.setAttribute('aria-invalid', 'true'); return false;
+  }
+  document.addEventListener('input', (ev) => {
+    const t = ev.target; if (!t.matches || !t.matches('input.tr')) return;
+    t.classList.remove('ko'); t.removeAttribute('aria-invalid');
+    if (!ev.isComposing && memSame(t.value, t.dataset.w)) memSolve(t);
+  });
+  document.addEventListener('keydown', (ev) => {
+    const t = ev.target; if (!t.matches || !t.matches('input.tr') || ev.isComposing) return;
+    if (ev.key === 'Enter' || (ev.key === ' ' && t.value.trim())) { ev.preventDefault(); if (!memTry(t, true) && ev.key === 'Enter' && !t.value.trim()) { const a = memLeft(), n = a[a.indexOf(t) + 1]; if (n) n.focus(); } }
+  });
+  document.addEventListener('focusin', (ev) => { if (MM && ev.target.matches && ev.target.matches('input.tr')) MM.cur = ev.target; });
+  document.addEventListener('focusout', (ev) => { const t = ev.target; if (MM && t.matches && t.matches('input.tr') && t.isConnected && t.value.trim()) setTimeout(() => { if (t.isConnected) memTry(t, false); }, 0); });
+  // les boutons d'aide ne font pas perdre la case en cours (ni fermer le clavier du téléphone)
+  document.addEventListener('pointerdown', (ev) => { if (ev.target.closest && ev.target.closest('.mem-bar .btn')) ev.preventDefault(); });
+  const memCur = () => (MM.cur && MM.cur.isConnected ? MM.cur : memLeft()[0]);
+
+  // vérification point par point (de tête, premières lettres, feuille)
+  function memJudge(f, ok) {
+    const i = +f.dataset.i; MM.res.set(i, ok); f.classList.toggle('ok', ok); f.classList.toggle('ko', !ok);
+    const L = memList(), x = L[i];
+    if (MM.st === 'feuille' && x.stop) { S.stop[x.stop] = ok ? 'ok' : 'ko'; if (ok) doneCarnet('stop', x.stop); else addCarnet('stop', x.stop); save(); const el = $(`.stop[data-stop="${cssq(x.stop)}"]`, main); if (el) paintStop(el); }
+    for (const b of $$('footer .btn', f)) { const on = (b.dataset.v === '1') === ok; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+    memCount();
+    if (MM.res.size < MM.total) { const n = $$('.mf', document.getElementById(MM.id)).find((g) => !MM.res.has(+g.dataset.i)); if (n && MM.st !== 'feuille') n.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+    const good = [...MM.res.values()].filter(Boolean).length, n = MM.total, bad = new Set([...MM.res].filter(([k, v]) => !v && k < memFind(MM.id).f.length).map(([k]) => k));
+    if (!MM.only) memSave(MM.id, MM.st, { ok: good, n });
+    const all = good === n, scopeT = memPref().scope === 't' && MM.st !== 'feuille' && !MM.only;
+    MM.bad = scopeT ? null : bad;
+    const again = MM.bad && bad.size ? memAct('mem-bad', `Reprendre ${bad.size > 1 ? `les ${bad.size} points manqués` : 'le point manqué'}`, 'pri') : '';
+    if (MM.st === 'feuille') memEnd(`<p><b>${good} point${good > 1 ? 's' : ''} sur ${n} restitué${good > 1 ? 's' : ''}.</b> ${all ? 'Cette partie est retenue. Refais une feuille dans quelques jours pour la garder.' : 'Reprends les points manqués avec les premières lettres, puis refais une feuille.'}</p><div class="row">${again}${memAct('mem-re', 'Refaire une feuille', all ? 'pri' : '')}</div>`);
+    else memEnd(`<p><b>${good} point${good > 1 ? 's' : ''} sur ${n} su${good > 1 ? 's' : ''}.</b>${all ? '' : ' Reprends ceux qui manquent avant de continuer.'}</p><div class="row">${again}${memNextBtn(all || !again ? 'pri' : '')}${memAct('mem-re', 'Recommencer')}</div>`);
   }
 
   // ================================================================ vue : liste des exercices
@@ -2125,6 +2491,23 @@ return { figProfil, figCourbe, figPhases, figMohrSol, renderFigure };
   // ================================================================ actions (délégation)
   const ACT = {
     pdf(el) { pdfSave(el); },
+    'mem-st'(el) { const id = el.closest('.mem').id, st = el.dataset.st; if (MM && MM.id === id && MM.st === st) { MM = null; const b = document.getElementById(id); $('.mem-b', b).hidden = true; $('.mem-b', b).innerHTML = ''; memPaint(b); $(`[data-st=${st}]`, b).focus(); } else memOpen(id, st); },
+    'mem-sc'(el) { S.memo = Object.assign(memPref(), { scope: el.dataset.v }); save(); memOpen(MM.id, MM.st); },
+    'mem-lv'(el) { S.memo = Object.assign(memPref(), { lv: +el.dataset.v }); save(); memOpen(MM.id, MM.st); },
+    'mem-how'(el) { S.memo = Object.assign(memPref(), { how: el.dataset.v }); save(); memOpen(MM.id, MM.st); },
+    'mem-lu'() { const p = (S.mem || {})[MM.id] || {}, r = Math.min(9, (p.r || 0) + 1); memSave(MM.id, 'r', r); toast(r >= 3 ? 'Trois lectures faites. Passe au texte à trous.' : `Lecture ${r} enregistrée.`); memDraw(true); },
+    'mem-next'() { memOpen(MM.id, MEM_ST[MEM_ST.findIndex((x) => x[0] === MM.st) + 1][0]); },
+    'mem-re'() { memOpen(MM.id, MM.st); },
+    'mem-bad'() { memOpen(MM.id, 'lettres', MM.bad); },
+    'mem-cmp'() { MM.cmp = true; memDraw(true); },
+    'mem-fx'(el) { const r = el.nextElementSibling; r.hidden = false; el.remove(); tex1(r); },
+    'mem-mot'(el) { const s = document.createElement('span'); s.className = 'tr-ok'; s.textContent = el.dataset.w; el.replaceWith(s); },
+    'mem-pl'(el) { el.textContent = el.dataset.w; el.classList.add('on'); el.removeAttribute('data-act'); },
+    'mem-ind'() { const c = memCur(); if (!c) return; const w = Array.from(c.dataset.w), v = Array.from(c.value); let k = 0; while (k < v.length && k < w.length && norm(v[k]) === norm(w[k])) k++; c.dataset.a = '1'; c.value = w.slice(0, k + 1).join(''); c.classList.remove('ko'); if (k + 1 >= w.length) memSolve(c, true); else c.focus(); },
+    'mem-mot1'() { const c = memCur(); if (c) memSolve(c, true); },
+    'mem-tout'() { for (const c of memLeft()) { if (MM.n < MM.total) memSolve(c, true, false); } },
+    'mem-ver'(el) { const f = el.closest('.mf'), i = +f.dataset.i; memFill(f, memList()[i], MM.st, true); $('footer', f).innerHTML = `<span>Avant de vérifier :</span><button type="button" class="btn sm ok" data-act="mem-j" data-v="1">Je savais</button><button type="button" class="btn sm ko" data-act="mem-j" data-v="0">À revoir</button>`; f.classList.add('vu'); },
+    'mem-j'(el) { memJudge(el.closest('.mf'), el.dataset.v === '1'); },
     'site-ct'(el) { S.site.ct = +el.dataset.v; save(); siteUpd(); },
     theme() { S.theme = S.theme === '' ? 'light' : S.theme === 'light' ? 'dark' : ''; save(); applyTheme(); },
     unlock(el) { S.open[+el.dataset.n] = true; save(); rerender(); },

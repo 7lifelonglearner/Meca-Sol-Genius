@@ -5,6 +5,7 @@ Une Web app qui permet de comprendre la mécanique des sols avec le maximum de p
 - 7 chapitres de cours, exercices corrigés, cartes, défis, carnet d'erreurs, examen blanc, formulaire
 - 18 essais de laboratoire et des labos à paramètres
 - 25 PDF à télécharger : un par chapitre, un par essai
+- « Retenir cette partie », à la fin de chaque partie du cours : lecture, texte à trous, premières lettres, puis restitution sur feuille
 
 L'app s'ouvre aussi sans réseau après une première visite. Un PDF reste disponible sans réseau une fois qu'il a été téléchargé. La progression est enregistrée dans le navigateur de chaque appareil.
 
@@ -28,6 +29,12 @@ python3 source/build.py hors-ligne  # un seul fichier, PDF compris : hors-ligne/
 ```
 
 Pour regarder le résultat avant de l'envoyer : `python3 -m http.server`, puis ouvrir http://localhost:8000.
+
+### Choisir ce qu'il faut retenir
+Dans le cours (`source/data.json`), trois repères commandent les blocs « Retenir cette partie » :
+- `data-m="titre du point"` sur un encadré, une liste, un tableau ou un paragraphe : il entre dans l'essentiel à retenir ;
+- `<div class="mem" id="ch1-m1" data-t="titre de la partie"></div>` : fin d'une partie, c'est là que le bloc s'affiche ;
+- `<span class="nt">…</span>` : remarque sur les documents, laissée de côté pendant la mémorisation.
 
 ## Refaire les PDF
 Seulement si le contenu des cours ou des essais change. Il faut Chrome et les bibliothèques Python importées en tête des scripts.
