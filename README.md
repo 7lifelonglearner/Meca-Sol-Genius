@@ -1,2 +1,40 @@
 # Meca-Sol-Genius
 Une Web app qui permet de comprendre la mécanique des sols avec le maximum de paramétres, il y'a l'intégration de labos et d'essai pour être prêt à tous les éventualités
+
+## Ce qu'il y a dedans
+- 7 chapitres de cours, exercices corrigés, cartes, défis, carnet d'erreurs, examen blanc, formulaire
+- 18 essais de laboratoire et des labos à paramètres
+- 25 PDF à télécharger : un par chapitre, un par essai
+
+L'app s'ouvre aussi sans réseau après une première visite. Un PDF reste disponible sans réseau une fois qu'il a été téléchargé. La progression est enregistrée dans le navigateur de chaque appareil.
+
+## Organisation du dépôt
+| Emplacement | Contenu |
+|---|---|
+| `index.html`, `sw.js` | le site, produit par `source/build.py` : ne pas modifier à la main |
+| `img/`, `pdf/`, `icones/` | images des cours, PDF, icônes |
+| `source/app.js` | le programme |
+| `source/data.json` | le contenu : cours, exercices, essais |
+| `source/style.css` | l'apparence |
+| `source/textures/`, `source/polices/` | matières de sol et polices |
+| `source/pdf/` | fabrication des PDF |
+
+## Modifier le site
+Il faut Python 3, sans rien installer d'autre.
+
+```
+python3 source/build.py             # refait index.html et sw.js
+python3 source/build.py hors-ligne  # un seul fichier, PDF compris : hors-ligne/mecasol.html
+```
+
+Pour regarder le résultat avant de l'envoyer : `python3 -m http.server`, puis ouvrir http://localhost:8000.
+
+## Refaire les PDF
+Seulement si le contenu des cours ou des essais change. Il faut Chrome et les bibliothèques Python importées en tête des scripts.
+
+```
+python3 source/pdf/1_fiches.py
+python3 source/pdf/2_pages.py
+python3 source/pdf/3_alleger.py
+python3 source/build.py
+```
