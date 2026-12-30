@@ -1,0 +1,49 @@
+# La rupture par cisaillement
+idee: Un sol ne casse presque jamais par écrasement : il **glisse** sur un plan. Deux choses l'en empêchent : le **frottement** entre les grains, qui grandit avec la contrainte normale, et la **cohésion**, qui existe même sans charge.
+idee: Dans une argile, tout dépend du temps. **Court terme** : l'eau n'a pas pu sortir, on travaille en contraintes totales avec $c_u$. **Long terme** : l'eau est partie, on travaille en effectives avec $c'$ et $\varphi'$.
+fig: coulomb :: Cercle tangent à la droite : rupture. Le rayon au point de tangence fait $90°+\varphi$ avec l'axe.
+fig: cercles_cu :: Essai CU de l'exemple. Le cercle effectif est le cercle total décalé de $u$ : même rayon.
+def: Rupture :: Glissement ou déformation plastique, avec dépassement d'une contrainte tangentielle limite.
+def: Courbe intrinsèque :: Enveloppe des cercles de Mohr à la rupture. Cercle dessous : stable. Tangent : rupture. Qui la coupe : impossible.
+def: Angle de frottement $\varphi$ :: Pente de la droite de rupture. Il vient du frottement et de l'enchevêtrement des grains.
+def: Cohésion $c$ :: Résistance au cisaillement sous contrainte normale nulle. Forces d'attraction entre particules fines.
+def: Déviateur $q$ :: $\sigma_1-\sigma_3$. C'est le **diamètre** du cercle de Mohr.
+def: Cohésion non drainée $c_u$ :: Résistance d'un sol fin saturé cisaillé sans que l'eau sorte ($\varphi_u=0$). Elle dépend de l'état du sol.
+def: Sable dense, sable lâche :: Dense : pic de résistance et **dilatance** (il gonfle). Lâche : pas de pic, il se contracte. Aux grands déplacements, même résistance.
+def: Angle de talus naturel :: Pente maximale d'un tas de sable sec. Elle est égale à $\varphi'$.
+def: Théorème des états correspondants :: Un sol cohérent et frottant équivaut à un sol sans cohésion de même $\varphi'$, soumis en plus à une pression $c'/\tan\varphi'$ dans toutes les directions.
+for: Mohr-Coulomb :: \tau_r=c+\sigma\,\tan\varphi :: Sable : $c=0$. Long terme : $c'$, $\varphi'$ et $\sigma'$.
+for: À la rupture :: \sigma_1=\sigma_3\,K_p+2c\sqrt{K_p}\qquad K_p=\tan^2\!\left(45°+\frac\varphi2\right) :: 
+for: Trouver $\varphi$ quand $c=0$ :: \sin\varphi=\frac{\sigma_1-\sigma_3}{\sigma_1+\sigma_3} :: 
+for: Plan de rupture :: \theta_r=45°+\frac\varphi2 :: Angle avec le plan où agit $\sigma_1$. Ce n'est pas 45°.
+for: Boîte de Casagrande :: \sigma=\frac PS\qquad\tau=\frac TS :: Trois essais au moins, puis la droite $\tau_r(\sigma)$.
+for: Court terme :: c_u=\frac{\sigma_1-\sigma_3}{2}=\frac{R_c}{2} :: $R_c$ : résistance à la compression simple.
+for: Passer aux effectives :: \sigma'_1=\sigma_1-u\qquad\sigma'_3=\sigma_3-u :: Le déviateur ne change pas.
+for: Scissomètre ($h=4r$) :: c_u=\frac{3M}{28\,\pi\,r^3} :: $M$ : couple maximal.
+for: Gain de cohésion :: c_u=c_{u0}+\sigma'_c\,\tan\lambda :: $c_u$ grandit avec la contrainte de consolidation $\sigma'_c$.
+for: Plan de Lambe :: s=\frac{\sigma_1+\sigma_3}{2}\qquad t=\frac{\sigma_1-\sigma_3}{2}\qquad\sin\varphi'=\tan\theta' :: $c'=t_0/\cos\varphi'$.
+for: Plan de Cambridge :: p=\frac{\sigma_1+2\sigma_3}{3}\qquad q=\sigma_1-\sigma_3\qquad\sin\varphi'=\frac{3M}{6+M} :: $M$ : pente de la droite.
+tab: = Les essais de cisaillement
+tab: Essai | Consolidation | Pendant le cisaillement | Résultat
+tab: Triaxial UU | non | non drainé, rapide | $c_u$ (et $\varphi_u=0$ si saturé)
+tab: Triaxial CU | oui | non drainé, $u$ mesurée | $c_{cu}$, $\varphi_{cu}$, puis $c'$, $\varphi'$
+tab: Triaxial CD | oui | drainé, lent, $u=0$ | $c'$, $\varphi'$
+tab: Boîte de Casagrande | selon l'essai | plan de rupture imposé | $c$, $\varphi$
+tab: Compression simple | non | $\sigma_3=0$, rapide | $R_c=2c_u$
+tab: Scissomètre (en place) | non | rotation rapide | $c_u$
+pas: Choisis : court terme ($c_u$, totales) ou long terme ($c'$, $\varphi'$, effectives) ?
+pas: Pour chaque éprouvette, calcule $\sigma_1=\sigma_3+F/S$. Retranche $u$ si tu travailles en effectives.
+pas: Trace les cercles et la droite tangente commune.
+pas: Lis $c$ à l'origine et $\varphi$ sur la pente, puis contrôle avec la relation entre $\sigma_1$ et $\sigma_3$.
+pas: Vérifie un point du sol : son cercle doit rester sous la droite.
+piege: Le plan de rupture n'est pas celui du cisaillement maximal (45°), sauf si $\varphi=0$.
+piege: Dans la boîte, $\sigma_1,\sigma_2,\sigma_3$ numérotent les essais : ce ne sont pas les contraintes principales.
+piege: $c_u$ n'est pas une constante du sol : elle augmente quand il se consolide.
+piege: Remblai sur argile molle : le moment le plus dangereux est la **fin de la construction**.
+ex: Triaxial CD sur sable : $\sigma_3=100$ kPa, déviateur 200 kPa à la rupture. $\sigma_1=300$, $\sin\varphi'=\dfrac{200}{400}=0{,}5$ : $\varphi'=\mathbf{30°}$ et $\theta_r=\mathbf{60°}$.
+ex: CU, $c'=0$ : $\sigma_3=200$, $\sigma_1=350$, $u=80$ kPa. En effectives : 120 et 270, donc $\sin\varphi'=\dfrac{150}{390}$ et $\varphi'=\mathbf{22{,}6°}$. En totales : $\varphi_{cu}=15{,}8°$.
+q: Remblai monté vite sur une vase : quels paramètres ? :: Court terme : $c_u$, en contraintes totales.
+q: Que mesure-t-on en plus dans un essai CU ? :: La pression interstitielle $u$, pour obtenir $c'$ et $\varphi'$.
+q: $R_c=80$ kPa : que vaut $c_u$ ? :: 40 kPa.
+q: Pourquoi le sable dense gonfle-t-il quand on le cisaille ? :: Les grains serrés doivent se chevaucher pour glisser : c'est la dilatance.
+q: Un cercle de Mohr dépasse la droite. Que penser ? :: C'est impossible : le sol aurait rompu avant.

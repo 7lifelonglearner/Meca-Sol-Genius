@@ -4,7 +4,8 @@ Une Web app qui permet de comprendre la mécanique des sols avec le maximum de p
 ## Ce qu'il y a dedans
 - 7 chapitres de cours, exercices corrigés, cartes, défis, carnet d'erreurs, examen blanc, formulaire
 - 18 essais de laboratoire et des labos à paramètres
-- 25 PDF à télécharger : un par chapitre, un par essai
+- 7 fiches de révision, une par chapitre : définitions, formules, méthode, pièges, exemple, questions. Deux pages en PDF
+- 18 fiches d'essai en PDF
 - « Retenir cette partie », à la fin de chaque partie du cours : lecture, texte à trous, premières lettres, puis restitution sur feuille
 
 L'app s'ouvre aussi sans réseau après une première visite. Un PDF reste disponible sans réseau une fois qu'il a été téléchargé. La progression est enregistrée dans le navigateur de chaque appareil.
@@ -18,7 +19,8 @@ L'app s'ouvre aussi sans réseau après une première visite. Un PDF reste dispo
 | `source/data.json` | le contenu : cours, exercices, essais |
 | `source/style.css` | l'apparence |
 | `source/textures/`, `source/polices/` | matières de sol et polices |
-| `source/pdf/` | fabrication des PDF |
+| `source/fiches/` | les fiches de révision : un texte `chN.txt` par chapitre, les dessins dans `figures.py` |
+| `source/pdf/` | fabrication des PDF des essais |
 
 ## Modifier le site
 Il faut Python 3, sans rien installer d'autre.
@@ -36,8 +38,17 @@ Dans le cours (`source/data.json`), trois repères commandent les blocs « Reten
 - `<div class="mem" id="ch1-m1" data-t="titre de la partie"></div>` : fin d'une partie, c'est là que le bloc s'affiche ;
 - `<span class="nt">…</span>` : remarque sur les documents, laissée de côté pendant la mémorisation.
 
-## Refaire les PDF
-Seulement si le contenu des cours ou des essais change. Il faut Chrome et les bibliothèques Python importées en tête des scripts.
+## Changer une fiche de révision
+Modifie `source/fiches/chN.txt` (une ligne par définition, formule, étape…), puis :
+
+```
+python3 source/fiches/fiches.py
+python3 source/fiches/pdf.py        # il faut Chrome, Playwright et pikepdf
+python3 source/build.py
+```
+
+## Refaire les PDF des essais
+Seulement si le contenu des essais change. Il faut Chrome et les bibliothèques Python importées en tête des scripts.
 
 ```
 python3 source/pdf/1_fiches.py

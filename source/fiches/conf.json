@@ -1,0 +1,1 @@
+{"app": "Meca-Sol-Genius", "source": "Cours de mécanique des sols du Pr Makhaly Ba, UFR SI, L3 Génie civil", "prefixe": "Mecanique-des-sols", "katex": "source/katex", "style": "source/style.css", "texture": "source/textures/t{n}.png", "polices": "source/polices/", "titres": "source/polices/w-arc.woff2", "sortie": "pdf/", "meta": "source/pdf/meta.json"}

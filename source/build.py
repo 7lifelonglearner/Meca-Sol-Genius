@@ -17,6 +17,8 @@ d = json.loads(lire(S + 'data.json'))
 d['built'] = os.environ.get('BUILT') or datetime.date.today().isoformat()
 d['tex'] = [f'data:image/webp;base64,{b64(S + f"textures/t{i}.webp")}' for i in range(7)]
 d['pdf'] = json.loads(lire(S + 'pdf/meta.json'))
+d['fiches'] = json.loads(lire(S + 'fiches/fiches.json'))
+fpdf = js({k: b64(R + 'pdf/' + v['f']) for k, v in d['pdf'].items() if k.startswith('ch')}) if solo else ''
 carte = {k: (f'data:image/webp;base64,{b64(R + f"img/{k}.webp")}' if solo else f'img/{k}.webp') for k in imgs}
 police = lambda fam, f, plus: f'@font-face{{font-family:"{fam}";{plus}font-display:swap;src:url(data:font/woff2;base64,{b64(S + "polices/" + f)}) format("woff2")}}'
 polices = police('Commissioner', 'w-com.woff2', 'font-weight:400 700;font-style:oblique 0deg 12deg;') + police('Archivo', 'w-arc.woff2', 'font-weight:500 850;font-stretch:62% 125%;') + police('Sols Sym', 'w-sym.woff2', '')
@@ -28,7 +30,7 @@ page = f'''<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <title>{NOM} : mécanique des sols, cours, exercices et essais</title>
-<meta name="description" content="Appli de révision de mécanique des sols (L3 génie civil) : cours, exercices corrigés, 18 essais de laboratoire, labos de calcul, fiches PDF.">
+<meta name="description" content="Appli de révision de mécanique des sols (L3 génie civil) : cours, exercices corrigés, 18 essais de laboratoire, labos de calcul, fiches de révision.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
@@ -49,7 +51,7 @@ page = f'''<!DOCTYPE html>
 <script type="application/json" id="ms-img">{js(carte)}</script>
 <script type="text/plain" id="ms-z">{gz(js(d))}</script>
 <script type="text/plain" id="ms-zjs">{gz(lire(S + 'app.js'))}</script>
-{f'<script type="text/plain" id="ms-pdf">{lire(S + "pdf/store.b64")}</script>' if solo else ''}
+{f'<script type="text/plain" id="ms-pdf">{lire(S + "pdf/store.b64")}</script><script type="application/json" id="ms-pdff">{fpdf}</script>' if solo else ''}
 <script>{lire(S + 'katex.js')}</script>
 <script>{lire(S + 'demarrage.js')}</script>
 {reg}</body>

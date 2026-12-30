@@ -1,0 +1,48 @@
+# Propriétés physiques et classification
+idee: Un sol, ce sont des **grains, de l'eau et de l'air**. Presque tout se calcule en dessinant ces trois phases : trois grandeurs mesurées (par exemple $\gamma$, $w$ et $\gamma_s$) suffisent à trouver toutes les autres.
+idee: Un sol **grenu** se comporte selon son serrage, un sol **fin** selon sa quantité d'eau. On ne les identifie donc pas avec les mêmes essais.
+fig: phases :: Diagramme des phases, poids à gauche et volumes à droite. Le poids de l'air est négligé.
+fig: casagrande :: Abaque de Casagrande. Ligne A : $I_P=0{,}73\,(w_L-20)$. Argiles au-dessus, limons au-dessous.
+def: Sol :: Ensemble de grains minéraux ou organiques, d'eau et parfois de gaz, où les grains sont faiblement liés entre eux.
+def: Porosité $n$ :: Volume des vides rapporté au volume **total**. Toujours entre 0 et 1.
+def: Indice des vides $e$ :: Volume des vides rapporté au volume des **grains**. Peut dépasser 1. Il dit si le sol est lâche ou serré.
+def: Teneur en eau $w$ :: Poids de l'eau rapporté au poids des **grains secs**. Peut dépasser 100 %.
+def: Degré de saturation $S_r$ :: Part des vides remplie d'eau. 0 : sol sec. 1 : sol saturé.
+def: Courbe granulométrique :: Pourcentage en masse des grains plus petits que $d$, en fonction de $\log d$. $D_{10}$ : diamètre tel que 10 % des grains sont plus petits.
+def: Limite de liquidité $w_L$ :: Teneur en eau où l'entaille de la coupelle de Casagrande se referme sur 10 mm en 25 chocs. Entre l'état plastique et l'état liquide.
+def: Limite de plasticité $w_P$ :: Teneur en eau où un rouleau de 3 mm de diamètre se brise en morceaux de 10 à 20 mm. Entre l'état solide et l'état plastique.
+def: Sol grenu, sol fin, organique :: **Grenu** : plus de 50 % des éléments dépassent 80 µm. **Fin** : plus de 50 % sont au-dessous. **Organique** : plus de 10 % de matière organique.
+def: Valeur de bleu (VBS) :: Grammes de bleu de méthylène fixés par 100 g de sol. Elle mesure la quantité et l'activité de l'argile.
+for: Vides :: n=\frac{V_v}{V}\qquad e=\frac{V_v}{V_s}\qquad n=\frac{e}{1+e} :: 
+for: Eau :: w=\frac{W_w}{W_s}\qquad S_r=\frac{V_w}{V_v}\qquad e\,S_r=\frac{\gamma_s}{\gamma_w}\,w :: $w$ et $S_r$ en valeur décimale.
+for: Poids volumiques :: \gamma=\frac WV\qquad\gamma_d=\frac{W_s}{V}=\frac{\gamma}{1+w}\qquad\gamma_s=\frac{W_s}{V_s} :: En kN/m³. $\gamma_s\approx26{,}5$.
+for: Trouver $e$ :: e=\frac{\gamma_s}{\gamma_d}-1 :: La relation la plus utile.
+for: Saturé, déjaugé :: \gamma_{sat}=\frac{\gamma_s+e\,\gamma_w}{1+e}\qquad\gamma'=\gamma_{sat}-\gamma_w :: $\gamma'$ sert sous la nappe.
+for: Uniformité, courbure :: C_u=\frac{D_{60}}{D_{10}}\qquad C_c=\frac{D_{30}^2}{D_{10}\,D_{60}} :: $C_u>2$ : étalée. $1<C_c<3$ : bien graduée.
+for: Plasticité, consistance :: I_P=w_L-w_P\qquad I_c=\frac{w_L-w}{I_P} :: $I_c=0$ : liquide. $I_c=1$ : à la limite de plasticité.
+for: Indice de densité :: I_D=\frac{e_{max}-e}{e_{max}-e_{min}} :: 0 : lâche. 1 : serré. Seuils à 1/3 et 2/3.
+for: Équivalent de sable :: E.S.=100\,\frac{h_{sable}}{h_{total}} :: 100 : sable propre. 0 : argile pure.
+tab: = Dimensions des grains
+tab: Cailloux | Graves | Gros sable | Sable fin | Limon | Argile
+tab: 20 à 200 mm | 2 à 20 mm | 0,2 à 2 mm | 20 µm à 0,2 mm | 2 à 20 µm | moins de 2 µm
+tab: = Classer un sol (LPC)
+tab: Sol | Condition | Symbole
+tab: Grenu, moins de 5 % de fines | $C_u>4$ (grave) ou $>6$ (sable), et $1<C_c<3$ | Gb, Sb, sinon Gm, Sm
+tab: Grenu, plus de 12 % de fines | Fines au-dessous ou au-dessus de la ligne A | GL, SL ou GA, SA
+tab: Fin, au-dessus de la ligne A | $w_L$ inférieure ou supérieure à 50 | Ap ou At
+tab: Fin, au-dessous de la ligne A | $w_L$ inférieure ou supérieure à 50 | Lp ou Lt
+pas: Dessine le diagramme des phases et note ce que tu connais.
+pas: Prends $V=1$ m³, ou pars de $\gamma_d=\gamma/(1+w)$ puis $e=\gamma_s/\gamma_d-1$.
+pas: Calcule $n$, $S_r$ et $\gamma_{sat}$.
+pas: Pour classer : fines (tamis de 80 µm), puis $C_u$ et $C_c$ (grenu) ou $w_L$ et $I_P$ (fin).
+piege: $w$ se divise par le poids **sec**, pas par le poids total.
+piege: Si tu trouves $S_r>1$, il y a une erreur : c'est ton contrôle.
+piege: Deux $C_c$ : coefficient de courbure ici, indice de compression au chapitre 5.
+piege: Étalée ne veut pas dire bien graduée.
+ex: $V=1000$ cm³, $W=19{,}0$ N, sec $W_s=16{,}2$ N, $\gamma_s=26{,}5$ et $\gamma_w=9{,}81$ kN/m³. $\gamma=\mathbf{19{,}0}$, $w=\dfrac{2{,}8}{16{,}2}=\mathbf{17{,}3\ \%}$ et $\gamma_d=\mathbf{16{,}2}$ kN/m³.
+ex+: $e=\dfrac{26{,}5}{16{,}2}-1=\mathbf{0{,}64}$, $n=\mathbf{0{,}39}$, $S_r=\dfrac{0{,}173\times26{,}5}{0{,}636\times9{,}81}=\mathbf{0{,}73}$ et $\gamma_{sat}=\mathbf{20{,}0}$ kN/m³.
+q: Quelle grandeur peut dépasser 1 : $n$ ou $e$ ? :: $e$.
+q: $w_L=60$, $w_P=25$ et $w=40$ : $I_P$ et $I_c$ ? :: $I_P=35$ et $I_c=20/35=0{,}57$ : mi-consistant.
+q: Quel essai pour les grains de moins de 80 µm ? :: La sédimentométrie (loi de Stokes).
+q: À quoi sert la VBS ? :: À mesurer l'argilosité du sol.
+q: $w_L=45$, $I_P=25$ : quel sol ? :: Ligne A : $0{,}73\times25=18$. Au-dessus et $w_L<50$ : argile peu plastique, Ap.

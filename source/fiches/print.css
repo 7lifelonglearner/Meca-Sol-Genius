@@ -1,0 +1,26 @@
+@page { size: A4; margin: 11mm 0 13mm 0;
+  @bottom-left { content: "FOOT"; font: 400 7.6pt "Commissioner P", sans-serif; color: #515d66; padding-left: 13mm; white-space: nowrap; }
+  @bottom-right { content: counter(page) " / " counter(pages); font: 600 8pt "Commissioner P", sans-serif; color: #11181d; padding-right: 13mm; } }
+@page :first { margin-top: 0; }
+:root { --ink: #11181d; --paper: #fff; --mut: #4d5860; --line: #c5ccd1; --card: #eef1f3; --ora: #8a5200; --water: #2257c4; --water-bg: #d9e3f7; --text: "Commissioner P", "Sym P", sans-serif; }
+* { box-sizing: border-box; } html, body { margin: 0; background: #fff; }
+body { width: 210mm; padding: 0 13mm; color: var(--ink); font: 400 9.9pt/1.4 var(--text); font-variant-numeric: tabular-nums lining-nums; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+strong { font-weight: 600; } p { margin: 0; } .katex { font-size: 1.05em; }
+.cov { margin: 0 -13mm; height: 9mm; background: url(TEX) 0 0 / 46mm auto; border-bottom: 1.3pt solid var(--ink); }
+.tete { display: flex; justify-content: space-between; align-items: baseline; gap: 6mm; margin: 4mm 0 0; } .tete p { color: var(--mut); font-size: 9pt; white-space: nowrap; } .tete b { color: var(--acc); font-weight: 600; }
+h1, h2 { font-family: "Archivo P", "Commissioner P", sans-serif; font-weight: 700; break-after: avoid; } h1 { font-size: 20pt; line-height: 1.08; margin: 0; text-wrap: balance; }
+h2 { font-size: 11.6pt; line-height: 1.2; margin: 4mm 0 0; padding: 0 0 .9mm; border-bottom: 1.1pt solid var(--ink); }
+.fch-i { display: grid; grid-template-columns: minmax(0, 1fr) 74mm; gap: 0 6mm; } .fch-i > div p { margin-top: 1.6mm; } .fch-i:not(:has(figure)) { display: block; }
+.fch-i.deux { grid-template-columns: 1fr 1fr; } .fch-i.deux > div { grid-column: 1 / -1; } .fch-fig { margin: 4mm 0 0; } .nw { white-space: nowrap; }  .fch-fig svg { display: block; width: 100%; height: auto; max-height: 62mm; } .fch-fig figcaption { font-size: 8.4pt; line-height: 1.32; color: var(--mut); margin-top: 1mm; }
+.fd .sk { stroke: var(--ink); } .fd .sa { stroke: var(--acc); } .fd .sm { stroke: var(--mut); } .fd .sw { stroke: var(--water); } .fd .s0 { stroke: none; }
+.fd .fk { fill: var(--ink); } .fd .fa { fill: var(--acc); } .fd .fm { fill: var(--mut); } .fd .fb { fill: var(--acc-bg); } .fd .fp { fill: #fff; } .fd .fc { fill: var(--card); } .fd .fw { fill: var(--water); } .fd .fe { fill: var(--water-bg); } .fd line, .fd path, .fd circle { stroke-linejoin: round; stroke-linecap: round; }
+dl { margin: 0; } .fch-l { display: grid; grid-template-columns: 36mm minmax(0, 1fr); gap: 4mm; border-bottom: .5pt solid var(--line); padding: 1.15mm 0; break-inside: avoid; } dt { font-weight: 600; color: var(--acc); line-height: 1.3; } dd { margin: 0; }
+.fch-f dd { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0 5mm; align-items: center; } .fch-f dd.haut { display: block; } .fch-f dd small { font-size: 8.9pt; line-height: 1.34; color: var(--mut); }
+.fch-x { display: flex; flex-wrap: wrap; gap: .6mm 9mm; align-items: center; } .tex.d { display: block; } .tex.d .katex-display { margin: 0; text-align: left; } .tex.d .katex-display > .katex { text-align: left; }
+.fch-t { break-inside: avoid; } table { border-collapse: collapse; width: 100%; font-size: 9.3pt; line-height: 1.32; } th, td { text-align: left; vertical-align: top; padding: .85mm 2mm; border-bottom: .5pt solid var(--line); } th { background: var(--acc-bg); font-weight: 600; } tr { break-inside: avoid; }
+.fch-2 { break-inside: avoid; display: grid; grid-template-columns: 1fr 1fr; gap: 0 6mm; } ol, ul { margin: 0; padding: 0; list-style: none; counter-reset: p; }
+.fch-p li, .fch-w li { position: relative; border-bottom: .5pt solid var(--line); padding: 1mm 0 1mm 6mm; break-inside: avoid; line-height: 1.36; } .fch-p li::before { counter-increment: p; content: counter(p); position: absolute; left: 0; top: 1.3mm; width: 4.1mm; height: 4.1mm; border-radius: .4mm; background: var(--ink); color: #fff; font: 700 7.6pt/4.1mm "Archivo P"; text-align: center; }
+.fch-w h2 { border-bottom-color: var(--ora); } .fch-w li { padding-left: 4.4mm; } .fch-w li::before { content: "!"; position: absolute; left: .8mm; top: .9mm; font: 800 10pt/1.4 "Archivo P"; color: var(--ora); }
+.fch-e { break-inside: avoid; } .fch-e h2 { border: 0; padding: 0; } .fch-e > div { background: var(--acc-bg); border-radius: .8mm; padding: 1.8mm 3.4mm; margin-top: 1.2mm; break-inside: avoid; } .fch-e p { line-height: 1.5; } .fch-e p + p { margin-top: 1.1mm; }
+.fch-q { break-inside: avoid; } .fch-q ol { columns: 2; column-gap: 6mm; } .fch-q li { counter-increment: p; position: relative; padding: .8mm 0 .8mm 5mm; break-inside: avoid; line-height: 1.34; } .fch-q li::before { content: counter(p) "."; position: absolute; left: 0; font-weight: 600; color: var(--acc); }
+.rep { margin-top: 1.6mm; padding-top: 1.2mm; border-top: .5pt solid var(--line); font-size: 8.3pt; line-height: 1.38; color: var(--mut); } .rep b { font-weight: 600; color: var(--ink); }

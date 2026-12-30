@@ -1,0 +1,44 @@
+# L'eau dans les sols
+idee: L'eau va toujours des **fortes charges vers les faibles charges**. La charge, c'est l'altitude plus la pression. En traversant le sol, l'eau frotte sur les grains et perd de la charge : plus elle en perd vite, plus elle coule vite. C'est la loi de Darcy.
+idee: En frottant, l'eau pousse les grains. Si elle monte trop fort, elle les soulève : le sol se dérobe. C'est le **renard**, le grand danger des fouilles et des barrages.
+fig: charge :: L'eau coule de A vers B, en montant : ce qui baisse, c'est la charge totale $H=z+u/\gamma_w$, pas l'altitude.
+fig: palplanche :: Exemple du cours : $H_A=4$ m, trajet AB de 5 m, donc un gradient de sortie de 0,8.
+def: Nappe libre, nappe captive :: **Libre** : pression nulle à sa surface. **Captive** : coincée entre deux couches peu perméables, sous pression.
+def: Charge hydraulique $H$ :: Énergie de l'eau par unité de poids, en mètres d'eau : altitude plus hauteur de pression.
+def: Perte de charge :: Énergie perdue par frottement de l'eau sur les grains entre deux points.
+def: Gradient hydraulique $i$ :: Perte de charge par unité de longueur parcourue. Sans unité.
+def: Vitesse de Darcy, vitesse vraie :: **Darcy** : débit divisé par la section **totale** du sol. **Vraie** : débit divisé par la section des vides. Elle est plus grande.
+def: Perméabilité $k$ :: Vitesse de Darcy pour un gradient égal à 1, en m/s.
+def: Ligne de courant, équipotentielle :: Trajectoire d'une goutte d'eau. Ligne où la charge est constante. Elles se coupent à **angle droit** et forment le réseau d'écoulement.
+def: Renard, boulance :: Écoulement ascendant assez fort pour annuler la contrainte effective : les grains sont emportés ou le sol devient mouvant.
+def: Capillarité, succion :: Au-dessus de la nappe, l'eau monte dans les pores fins et sa pression est **négative**. La succion est $s=u_a-u_w$.
+for: Charge hydraulique :: H=z+\frac{u}{\gamma_w}\qquad u=\gamma_w\,(H-z) :: La vitesse est négligée. $z$ est négatif sous le plan de référence.
+for: Loi de Darcy :: V=k\,i\qquad Q=k\,i\,S\qquad i=\frac{\Delta H}{L} :: Vitesse vraie : $v=V/n$.
+for: Charge constante :: k=\frac{Q\,L}{S\,h} :: Sols perméables ($k>10^{-5}$ m/s).
+for: Charge variable :: k=2{,}3\,\frac{s\,L}{S\,\Delta t}\,\log\frac{h_1}{h_2} :: Sols peu perméables. $s$ : section du tube.
+for: Pompage (Dupuit) :: q=\pi k\,\frac{H^2-h_0^2}{\ln(R/r_0)}\qquad R=3000\,(H-h_0)\sqrt k :: $R$ : rayon d'action (Sichard), en m et m/s.
+for: Force d'écoulement :: F=i\,\gamma_w :: Par m³ de sol, dans le sens de l'écoulement.
+for: Gradient critique :: i_c=\frac{\gamma'}{\gamma_w}=\frac{\gamma_s-\gamma_w}{(1+e)\,\gamma_w} :: Voisin de 1. Sécurité au renard : $i_c/i$.
+for: Écoulement vertical :: \sigma'=(\gamma'\pm i\,\gamma_w)\,d :: $+$ : l'eau descend. $-$ : l'eau monte.
+for: Débit par le réseau :: q=k\,H\,\frac{n_t}{n_h} :: Par mètre d'ouvrage, mailles carrées. $n_t$ : tubes de courant. $n_h$ : chutes de charge.
+for: Sol stratifié :: k_H=\frac{\sum k_iH_i}{\sum H_i}\qquad k_V=\frac{\sum H_i}{\sum H_i/k_i} :: Toujours $k_H\ge k_V$. Réseau transformé : $k_{eq}=\sqrt{k_Hk_V}$.
+for: Remontée capillaire :: h_c=\frac{2\,\sigma_s\cos\theta}{r\,\gamma_w} :: $\sigma_s=0{,}073$ N/m, $r$ : rayon du pore.
+tab: = Ordres de grandeur de $k$ (m/s)
+tab: Graviers | Sable | Sable très fin, limoneux | Limon, argile silteuse | Argile
+tab: $10^{-3}$ à $10^{-1}$ | $10^{-5}$ à $10^{-3}$ | $10^{-7}$ à $10^{-5}$ | $10^{-9}$ à $10^{-7}$ | $10^{-12}$ à $10^{-9}$
+pas: Choisis un **plan de référence** et dessine l'axe $z$ vers le haut.
+pas: Écris la charge en deux points où tu la connais (surface libre : $u=0$).
+pas: Calcule $i=\Delta H/L$, puis $V=ki$ et $Q=VS$.
+pas: Pression en un point : lis $H$ sur l'équipotentielle, puis $u=\gamma_w(H-z)$.
+pas: Renard : gradient de sortie sur le **plus court** trajet, à comparer à $i_c$.
+piege: Un point sous le plan de référence a $z<0$ : $-z$ **ajoute** de la pression.
+piege: L'eau ne va pas forcément vers les faibles pressions, elle va vers les faibles **charges**.
+piege: $k$ n'est pas la vitesse de l'eau dans les pores.
+piege: Compte les **intervalles** entre équipotentielles, pas les lignes.
+ex: Perméamètre à charge constante : $S=81$ cm², $h=105$ cm, $L=11{,}7$ cm, 200 cm³ en 500 s. $Q=0{,}4$ cm³/s et $k=\dfrac{0{,}4\times11{,}7}{81\times105}=5{,}5\cdot10^{-4}$ cm/s $=\mathbf{5{,}5\cdot10^{-6}}$ **m/s**.
+ex: Palplanche : $i=\dfrac45=0{,}8$ et $i_c=\dfrac{19-10}{10}=0{,}9$. Pas de renard, mais la sécurité $0{,}9/0{,}8=\mathbf{1{,}13}$ est faible.
+q: Point à 2 m sous la référence, $H=3$ m. Pression ? :: $u=10\times(3+2)=50$ kPa.
+q: Argile : charge constante ou variable ? :: Variable : le débit serait trop faible à mesurer.
+q: Quel est l'angle entre lignes de courant et équipotentielles ? :: 90°.
+q: Que vaut $\sigma'$ quand $i=i_c$ en écoulement ascendant ? :: Zéro : c'est la boulance.
+q: Pourquoi un château de sable humide tient-il ? :: La succion colle les grains (cohésion apparente). Elle disparaît quand le sable est saturé.

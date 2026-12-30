@@ -1244,16 +1244,17 @@ return { figProfil, figCourbe, figPhases, figMohrSol, renderFigure };
     clock: I('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2"/><path d="M9 2h6"/>'),
     sigma: I('<path d="M18 4H6l7 8-7 8h12"/>'),
     lab: I('<path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/><path d="M7.5 15h9"/>'),
+    fiche: I('<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 11h7M9 14.5h7M9 18h4"/>'),
     flask: I('<path d="M4 20h16"/><path d="M6 20V9h4v11M14 20V5h4v15"/><path d="M6 13h4M14 9h4M14 13h4"/>'),
   };
-  const SIDE = [['accueil', 'Accueil', 'home'], ['cours', 'Cours', 'book'], ['exercices', 'Exercices', 'list'], ['labo', 'Labos', 'lab'], ['essais', 'Essais', 'flask'], ['cartes', 'Cartes', 'cards'], ['defis', 'Défis', 'bolt'], ['carnet', "Carnet d'erreurs", 'note'], ['examen', 'Examen blanc', 'clock'], ['formulaire', 'Formulaire', 'sigma']];
-  const BOTTOM = [['accueil', 'Accueil', 'home'], ['cours', 'Cours', 'book'], ['exercices', 'Exercices', 'list'], ['labo', 'Labos', 'lab'], ['cartes', 'Cartes', 'cards'], ['defis', 'Défis', 'bolt']];
+  const SIDE = [['accueil', 'Accueil', 'home'], ['fiches', 'Fiches', 'fiche'], ['cours', 'Cours', 'book'], ['exercices', 'Exercices', 'list'], ['labo', 'Labos', 'lab'], ['essais', 'Essais', 'flask'], ['cartes', 'Cartes', 'cards'], ['defis', 'Défis', 'bolt'], ['carnet', "Carnet d'erreurs", 'note'], ['examen', 'Examen blanc', 'clock'], ['formulaire', 'Formulaire', 'sigma']];
+  const BOTTOM = [['accueil', 'Accueil', 'home'], ['fiches', 'Fiches', 'fiche'], ['cours', 'Cours', 'book'], ['exercices', 'Exercices', 'list'], ['labo', 'Labos', 'lab'], ['cartes', 'Cartes', 'cards'], ['defis', 'Défis', 'bolt']];
   function drawNav() {
     $('.side').innerHTML = `<div class="side-n">${SIDE.map(([k, l, i]) => `<a href="#${k}" data-nav="${k}">${ICO[i]}<span>${l}</span></a>`).join('')}</div><div class="side-log" id="side-log" aria-label="Chapitres"></div>`;
     $('.bottom').innerHTML = BOTTOM.map(([k, l, i]) => `<a href="#${k}" data-nav="${k}">${ICO[i]}<span>${l}</span></a>`).join('');
   }
   function markNav(view) {
-    const map = { ex: 'exercices', chap: 'cours', essai: 'essais' };
+    const map = { ex: 'exercices', chap: 'cours', essai: 'essais', fiche: 'fiches' };
     const k = map[view] || (String(view).startsWith('labo') ? 'labo' : view);
     for (const a of $$('.side-n a')) a.classList.toggle('on', a.dataset.nav === k);
     for (const a of $$('.bottom a')) a.classList.toggle('on', a.dataset.nav === k || (k === 'essais' && a.dataset.nav === 'labo'));
@@ -1302,6 +1303,7 @@ return { figProfil, figCourbe, figPhases, figMohrSol, renderFigure };
     const params = new URLSearchParams(qs || '');
     if (p.startsWith('ex-')) return { view: 'ex', id: p.slice(3), params };
     if (p.startsWith('cours-')) return { view: 'chap', id: p.slice(6), params };
+    if (p.startsWith('fiche-')) return { view: 'fiche', id: p.slice(6), params };
     if (p.startsWith('essai-')) return { view: 'essai', id: p.slice(6), params };
     if (p === 'corriges') return { view: 'exercices', params };
     return { view: p || 'accueil', params };
@@ -1513,8 +1515,8 @@ return { figProfil, figCourbe, figPhases, figMohrSol, renderFigure };
       h += `<section class="lay" data-ch="${c.n}"><a class="lay-x" href="#cours-ch${c.n}" tabindex="-1" aria-hidden="true"><b>${p} %</b></a><div class="lay-b"><h3><a href="#cours-ch${c.n}"><span>${c.n}</span> ${esc(chShort(c.n))}</a></h3>`;
       if (full) h += `<p class="mut">${(c.toc || []).slice(0, 9).map((t) => t.h.replace(/^\d+(\.\d+)*\.?\s*/, '')).join(' · ')}</p>`;
       if (open) {
-        h += `<div class="lay-s"><a href="#cours-ch${c.n}">Leçon <small>${m.sOk}/${m.sN} STOP</small></a>${m.eN ? `<a href="#exercices?ch=${c.n}">Exercices <small>${m.eOk}/${m.eN}</small></a>` : ''}${m.dN ? `<a href="#defis?ch=${c.n}">Défis <small>${m.dOk}/${m.dN}</small></a>` : ''}${pdfBtn(`ch${c.n}`, 'Cours en PDF', 'sm')}</div>`;
-      } else h += `<p class="mut">S'ouvre à 80 % de maîtrise du chapitre ${c.n - 1}.</p><div class="lay-s"><button type="button" class="btn sm" data-act="unlock" data-n="${c.n}">Ouvrir quand même</button>${pdfBtn(`ch${c.n}`, 'Cours en PDF', 'sm')}</div>`;
+        h += `<div class="lay-s">${ficheA(c.n)}<a href="#cours-ch${c.n}">Leçon <small>${m.sOk}/${m.sN} STOP</small></a>${m.eN ? `<a href="#exercices?ch=${c.n}">Exercices <small>${m.eOk}/${m.eN}</small></a>` : ''}${m.dN ? `<a href="#defis?ch=${c.n}">Défis <small>${m.dOk}/${m.dN}</small></a>` : ''}${pdfBtn(`ch${c.n}`, 'Fiche en PDF', 'sm')}</div>`;
+      } else h += `<p class="mut">S'ouvre à 80 % de maîtrise du chapitre ${c.n - 1}.</p><div class="lay-s">${ficheA(c.n)}<button type="button" class="btn sm" data-act="unlock" data-n="${c.n}">Ouvrir quand même</button>${pdfBtn(`ch${c.n}`, 'Fiche en PDF', 'sm')}</div>`;
       h += '</div></section>';
     }
     return h + '</div>';
@@ -1526,7 +1528,7 @@ return { figProfil, figCourbe, figPhases, figMohrSol, renderFigure };
   const SIDE_CH = ['Introduction', 'Propriétés', 'Compactage', 'L\'eau', 'Contraintes', 'Consolidation', 'Cisaillement'];
   // chapitre auquel se rattache la page affichée (couleur et matière)
   function pageCh(r) {
-    if (r.view === 'chap') return +String(r.id).replace(/^ch/, '');
+    if (r.view === 'chap' || r.view === 'fiche') return +String(r.id).replace(/^ch/, '');
     if (r.view === 'essai') { const d = esDef(r.id); return d ? d.ch[0] : null; }
     if (r.view === 'ex') { const e = EXI.get(r.id); return e ? e.pc : null; }
     const l = String(r.view).startsWith('labo-') && LABI.get(r.view.slice(5));
@@ -1556,7 +1558,7 @@ return { figProfil, figCourbe, figPhases, figMohrSol, renderFigure };
   VIEWS.accueil.after = () => siteStart();
   const chapTxt = (t) => String(t).replace(/^Planche (\d)/, 'Chapitre $1');
 
-  VIEWS.cours = () => `<h1>Cours</h1><p class="mut">Le cours du Pr Makhaly Ba (UFR SI), de la surface vers la profondeur. Chaque chapitre se lit ici ou se télécharge en PDF, avec les questions STOP et leurs réponses en fin de document.</p>${CHAPS.length ? logHtml(true) : '<p class="empty">Le cours n\'est pas encore chargé.</p>'}`;
+  VIEWS.cours = () => `<h1>Cours</h1><p class="mut">Le cours du Pr Makhaly Ba (UFR SI), de la surface vers la profondeur. Chaque chapitre se lit ici en entier, avec ses questions STOP. Pour réviser vite, ouvre sa fiche : deux pages, à lire ou à télécharger en PDF.</p>${CHAPS.length ? logHtml(true) : '<p class="empty">Le cours n\'est pas encore chargé.</p>'}`;
 
   VIEWS.chap = (r) => {
     const n = +String(r.id).replace(/^ch/, '');
@@ -1565,7 +1567,7 @@ return { figProfil, figCourbe, figPhases, figMohrSol, renderFigure };
     const open = unlocked(n), m = mastery(n);
     let h = `<header class="ch-h bleed"><div class="ch-x"></div><div class="ch-t"><p class="kicker"><a href="#cours">Cours</a> / chapitre ${n}, terrain : ${TERRAIN[n]}</p><h1>${esc(c.title)}</h1>`;
     if (c.cref) h += `<p class="src">Référence : ${esc(c.cref)}</p>`;
-    h += `<div class="meta"><span class="badge acc">Maîtrise ${pct(m.p, 1)} %</span><span class="badge">${m.sOk}/${m.sN} STOP</span><span class="badge" id="mem-n" data-n="${n}"></span>${pdfBtn(`ch${n}`, 'Télécharger le chapitre en PDF', 'pri')}</div></div></header>`;
+    h += `<div class="meta"><span class="badge acc">Maîtrise ${pct(m.p, 1)} %</span><span class="badge">${m.sOk}/${m.sN} STOP</span><span class="badge" id="mem-n" data-n="${n}"></span>${FICHES.has(n) ? `<a class="btn pri" href="#fiche-ch${n}">Fiche de révision</a>` : ''}${pdfBtn(`ch${n}`, 'Fiche en PDF')}</div></div></header>`;
     if (!open) return h + `<div class="card flat"><p>Ce chapitre s'ouvre quand le chapitre ${n - 1} atteint 80 % de maîtrise (actuellement ${pct(mastery(n - 1).p, 1)} %).</p><div class="row"><button type="button" class="btn pri" data-act="unlock" data-n="${n}">Ouvrir quand même</button><a class="btn" href="#cours-ch${n - 1}">Aller au chapitre ${n - 1}</a></div></div>`;
     S.last = { hash: `#cours-ch${n}`, label: `Chapitre ${n} : ${c.title}` }; save();
     if (c.toc && c.toc.length > 2) h += `<details class="toc"><summary>Sommaire du chapitre</summary><ul>${c.toc.map((t) => `<li><a href="#cours-ch${n}?sec=${esc(t.id)}">${t.h}</a></li>`).join('')}</ul></details>`;
@@ -1586,7 +1588,45 @@ return { figProfil, figCourbe, figPhases, figMohrSol, renderFigure };
     m.style.transform = `translateY(${y.toFixed(0)}px)`; m.dataset.p = `${p} %`;
   }, { passive: true });
 
-  // ================================================================ téléchargement des PDF (chapitres et essais)
+  // ================================================================ fiches de révision : une par chapitre
+  const FICHES = new Map(Object.entries(DATA.fiches || {}).map(([k, v]) => [+k, v]));
+  const ficheA = (n) => (FICHES.has(n) ? `<a class="fch-go" href="#fiche-ch${n}">Fiche</a>` : '');
+  const fiSay = (n, s) => `${n} ${s}${n > 1 ? 's' : ''}`;
+  VIEWS.fiches = () => {
+    let h = '<h1>Fiches</h1><p class="mut">Une fiche par chapitre : l\'idée, les définitions, les formules, la méthode et les pièges. Lis-la, cache les réponses, récite, puis fais un exercice.</p><div class="log">';
+    for (const [n, f] of FICHES) {
+      const k = memFi(n).filter((m) => memKept((S.mem || {})[m.id])).length;
+      h += `<section class="lay" data-ch="${n}"><a class="lay-x" href="#fiche-ch${n}" tabindex="-1" aria-hidden="true"></a><div class="lay-b"><h3><a href="#fiche-ch${n}">${n + 1 ? `<span>${n}</span> ` : ''}${f.t}</a></h3><p class="mut">${[[f.d, 'définition'], [f.f, 'formule'], [f.q, 'question']].filter((x) => x[0]).map((x) => fiSay(...x)).join(', ')}${k === memFi(n).length ? ' <span class="badge ok">retenue</span>' : ''}</p><div class="lay-s">${ficheA(n)}<a href="#cours-ch${n}">Leçon complète</a>${pdfBtn(`ch${n}`, 'PDF', 'sm')}</div></div></section>`;
+    }
+    return h + '</div>';
+  };
+  VIEWS.fiche = (r) => {
+    const n = +String(r.id).replace(/^ch/, ''), f = FICHES.get(n);
+    if (!f) return '<p class="empty">Fiche introuvable.</p><p><a href="#fiches">Fiches</a></p>';
+    S.last = { hash: `#fiche-ch${n}`, label: `Fiche : ${f.t}` }; save();
+    const near = (k, l) => (FICHES.has(k) ? `<a class="btn" href="#fiche-ch${k}">${l}</a>` : '<span></span>');
+    let h = `<header class="ch-h bleed"><div class="ch-x"></div><div class="ch-t"><p class="kicker"><a href="#fiches">Fiches</a> / ${`chapitre ${n}`}</p><h1>${f.t}</h1></div></header>`;
+    h += `<div class="fch-bar"><button type="button" class="btn pri" data-act="fch-cache" aria-pressed="false">Cacher pour me tester</button>${pdfBtn(`ch${n}`, 'PDF')}</div>${f.html}`;
+    h += `<section class="fch-m"><h2>Apprendre par cœur</h2>${memFi(n).map((m) => `<div class="mem" id="${m.id}"></div>`).join('')}</section>`;
+    h += `<div class="row" style="margin-top:22px"><a class="btn" href="#cours-ch${n}">Leçon complète</a>${byPC(n).length ? `<a class="btn" href="#exercices?ch=${n}">Exercices du chapitre</a><a class="btn" href="#cartes?ch=${n}">Cartes du chapitre</a>` : ''}</div>`;
+    return h + `<div class="nextprev">${near(n - 1, `Fiche ${n - 1}`)}${near(n + 1, `Fiche ${n + 1}`)}</div>`;
+  };
+  VIEWS.fiche.after = () => { MM = null; for (const el of $$('.mem', main)) memPaint(el); };
+  // les points d'une fiche passent dans le même entraînement que ceux de la leçon
+  function memFi(n) {
+    const k = `f${n}`; if (MEMC.has(k)) return MEMC.get(k);
+    const f = FICHES.get(n), out = [];
+    if (f) {
+      const b = new DOMParser().parseFromString(f.html, 'text/html').body;
+      for (const [s, t] of [['d', 'Les définitions'], ['f', 'Les formules']]) {
+        const M = { id: `fi${n}-${s}`, ch: n, t, f: [], g: null, src: [], q: [] };
+        for (const l of $$(`.fch-${s} .fch-l`, b)) { const e = document.createElement('div'); for (const x of Array.from($('dd', l).children)) { const p = document.createElement('p'); if (x.tagName === 'SMALL' || x.tagName === 'P') p.innerHTML = x.innerHTML; else p.appendChild(x.cloneNode(true)); e.appendChild(p); } M.f.push({ t: $('dt', l).innerHTML, k: l.dataset.k, b: s === 'd' ? 'def' : 'thm', el: e }); }
+        if (M.f.length) out.push(M);
+      }
+    }
+    MEMC.set(k, out); return out;
+  }
+  // ================================================================ téléchargement des PDF (fiches et essais)
   const PDFS = DATA.pdf || {};
   const hasPdf = (k) => !!PDFS[k];
   const pdfSize = (k) => { const p = PDFS[k]; return p ? `${p.p} p.` : ''; };
@@ -1702,7 +1742,7 @@ return { figProfil, figCourbe, figPhases, figMohrSol, renderFigure };
     M.g = G.filter((z) => z.el.children.length);
     return M.g;
   }
-  const memFind = (id) => memOf(+id.slice(2, id.indexOf('-'))).find((m) => m.id === id);
+  const memFind = (id) => (/^fi\d/.test(id) ? memFi : memOf)(+id.slice(2, id.indexOf('-'))).find((m) => m.id === id);
 
   // ---- mots
   const MEM_TOK = /[\p{L}\d₀-₉⁰¹²³⁴-⁹]+(?:[.,]\d+)*(?:-[\p{L}\d]+)*['’]?/gu;
@@ -1865,7 +1905,7 @@ return { figProfil, figCourbe, figPhases, figMohrSol, renderFigure };
     const b = $('#mem-n', main); if (!b) return; const L = memOf(+b.dataset.n);
     b.textContent = `${L.filter((m) => memKept((S.mem || {})[m.id])).length}/${L.length} parties retenues`;
   }
-  const memList = () => { const M = memFind(MM.id), L = MM.st !== 'feuille' && memPref().scope === 't' && !MM.only ? memAll(M) : M.f; return MM.st === 'feuille' ? L.concat(M.q) : L; };
+  const memList = () => { const M = memFind(MM.id), L = MM.st !== 'feuille' && memPref().scope === 't' && !MM.only && M.src.length ? memAll(M) : M.f; return MM.st === 'feuille' ? L.concat(M.q) : L; };
   const memBar = (h) => `<div class="mem-bar">${h}</div>`;
   const chipRow = (lab, act, cur, opts) => `<div class="mem-o ${act}"><span id="mo-${act}">${lab}</span><div class="mem-seg" role="group" aria-labelledby="mo-${act}">${opts.map(([v, l]) => `<button type="button" class="chip${String(cur) === String(v) ? ' on' : ''}" aria-pressed="${String(cur) === String(v)}" data-act="${act}" data-v="${v}">${l}</button>`).join('')}</div></div>`;
   const memAct = (a, l, c = '') => `<button type="button" class="btn ${c}" data-act="${a}">${l}</button>`;
@@ -1883,7 +1923,7 @@ return { figProfil, figCourbe, figPhases, figMohrSol, renderFigure };
     const b = $('.mem-b', box), P = memPref(), L = memList(), p = (S.mem || {})[MM.id] || {}, st = MM.st;
     b.hidden = false; b.dataset.st = st;
     const keep = L.map((x, i) => i).filter((i) => !MM.only || MM.only.has(i));
-    const scope = MM.only ? '' : chipRow('Texte', 'mem-sc', P.scope, [['e', 'Essentiel'], ['t', 'Toute la partie']]);
+    const scope = MM.only || !memFind(MM.id).src.length ? '' : chipRow('Texte', 'mem-sc', P.scope, [['e', 'Essentiel'], ['t', 'Toute la partie']]);
     let h = '';
     if (st === 'lire') {
       const r = Math.min(p.r || 0, 3), n = Math.min(r + 1, 3);
@@ -2461,7 +2501,10 @@ return { figProfil, figCourbe, figPhases, figMohrSol, renderFigure };
     return new Blob(parts, { type: 'application/pdf' });
   }
   async function pdfBlob(k) {
-    if (document.getElementById('ms-pdf')) return pdfBuild(k);
+    if (document.getElementById('ms-pdf')) { // version en un seul fichier : les fiches sont incluses telles quelles, les essais assemblés
+      const z = JSON.parse(document.getElementById('ms-pdff').textContent)[k]; if (!z) return pdfBuild(k);
+      const s = atob(z), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new Blob([u], { type: 'application/pdf' });
+    }
     const r = await fetch(`pdf/${PDFS[k].f}`).catch(() => { throw Object.assign(new Error('reseau'), { code: 'reseau' }); }); if (!r.ok) throw new Error('fichier introuvable');
     return new Blob([await r.arrayBuffer()], { type: 'application/pdf' });
   }
@@ -2491,6 +2534,12 @@ return { figProfil, figCourbe, figPhases, figMohrSol, renderFigure };
   // ================================================================ actions (délégation)
   const ACT = {
     pdf(el) { pdfSave(el); },
+    'fch-cache'(el) {
+      const f = $('.fch', main), on = f.classList.toggle('cache'); el.setAttribute('aria-pressed', on); el.textContent = on ? 'Tout montrer' : 'Cacher pour me tester';
+      for (const v of $$('.fch-v', f)) v.remove();
+      if (on) { for (const d of $$('.fch-l dd', f)) d.insertAdjacentHTML('beforeend', '<button type="button" class="fch-v" data-act="fch-vu">Voir</button>'); const y = $('.fch-d', f).getBoundingClientRect().top + scrollY - 130; if (scrollY < y) scrollTo({ top: y, behavior: 'instant' }); }
+    },
+    'fch-vu'(el) { const d = el.parentElement; el.remove(); d.tabIndex = -1; d.focus({ preventScroll: true }); },
     'mem-st'(el) { const id = el.closest('.mem').id, st = el.dataset.st; if (MM && MM.id === id && MM.st === st) { MM = null; const b = document.getElementById(id); $('.mem-b', b).hidden = true; $('.mem-b', b).innerHTML = ''; memPaint(b); $(`[data-st=${st}]`, b).focus(); } else memOpen(id, st); },
     'mem-sc'(el) { S.memo = Object.assign(memPref(), { scope: el.dataset.v }); save(); memOpen(MM.id, MM.st); },
     'mem-lv'(el) { S.memo = Object.assign(memPref(), { lv: +el.dataset.v }); save(); memOpen(MM.id, MM.st); },

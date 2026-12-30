@@ -3,7 +3,7 @@ import pikepdf,glob,re,os,json,hashlib,zlib,base64,io,sys,html,collections
 from fontTools.ttLib import TTFont
 from fontTools import subset
 from chemins import *
-D=TRAV+'docs/'; O=R+'pdf/'; os.makedirs(O,exist_ok=True); [os.remove(x) for x in glob.glob(O+'*.pdf')]
+D=TRAV+'docs/'; O=R+'pdf/'; os.makedirs(O,exist_ok=True); [os.remove(x) for x in glob.glob(O+'Essai_*.pdf')]
 keys=[os.path.basename(f)[:-4] for f in sorted(glob.glob(D+'*.pdf'))]
 def num(v): s=f'{v:.4f}'.rstrip('0').rstrip('.'); return s if s not in('-0','') else '0'
 def widths(font):
@@ -123,7 +123,7 @@ for k,(p,meta) in docs.items():
         if isinstance(o,pikepdf.Stream) and '/MSF' in o: del o.MSF
     q.save(O+fn,object_stream_mode=pikepdf.ObjectStreamMode.generate,compress_streams=True)
     META[k]={'f':fn,'p':meta['n'],'s':os.path.getsize(O+fn)}
-json.dump(META,open(ICI+'meta.json','w'),ensure_ascii=False)
+META={**{k:v for k,v in json.load(open(ICI+'meta.json')).items() if k.startswith('ch')},**META}; json.dump(META,open(ICI+'meta.json','w'),ensure_ascii=False)
 ix=zlib.compress(json.dumps(store,ensure_ascii=False,separators=(',',':')).encode('utf8'),9)
 import gzip
 ix=gzip.compress(json.dumps(store,ensure_ascii=False,separators=(',',':')).encode('utf8'),9,mtime=0)

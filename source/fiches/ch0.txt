@@ -1,0 +1,48 @@
+# La géotechnique
+idee: Tout ouvrage repose sur un sol, est fait de sol ou retient un sol. Or le sol n'est pas fabriqué en usine : on le prend **comme la nature l'a laissé**, différent d'un endroit à l'autre, sensible à l'eau, et parfois lent à se déformer.
+idee: La géotechnique sert donc à **connaître le terrain avant de construire**. Une étude complète dès l'avant-projet est le seul moyen de réduire le premier facteur de surcoût et de retard du BTP.
+fig: trois_roles :: Les trois rôles du sol : support, matériau de construction, milieu à soutenir.
+def: Géotechnique :: Applications de la mécanique des sols, de la mécanique des roches et de la géologie de l'ingénieur. Elle étudie le comportement mécanique, physique et hydraulique des matériaux du sous-sol pour concevoir et sécuriser les ouvrages.
+def: Les quatre piliers :: Mécanique des sols, mécanique des roches, hydrogéologie, géologie appliquée.
+def: Les trois rôles du sol :: **Support** (fondations), **matériau** (remblais, digues, barrages en terre, chaussées), **milieu à soutenir** (murs, fouilles, tranchées).
+def: Les quatre particularités :: Milieu à trois phases (grains, eau, air). Très hétérogène. Non linéaire et dépendant du temps. Sensible à l'eau.
+def: Risque géotechnique :: Possibilité qu'un phénomène géologique, hydrogéologique ou géotechnique, naturel ou dû à l'homme, survienne et cause des dommages aux ouvrages ou aux personnes.
+def: Forage :: Opération mécanique de perçage du terrain jusqu'à une profondeur donnée.
+def: Sondage :: Opération complète de reconnaissance : le forage **et** son exploitation (coupe, échantillons, essais, équipement).
+def: Échantillon intact, remanié :: Intact : pour les essais mécaniques. Remanié : pour les essais d'identification.
+def: Proportionnalité des moyens :: Le programme d'investigation grandit avec l'avancement et les enjeux du projet.
+tab: = Les missions géotechniques (NF P 94-500)
+tab: Mission | Quand | But
+tab: G1 | Étude préalable | Modèle géologique préliminaire, premiers risques
+tab: G2 | Conception (AVP, PRO, DCE/ACT) | Fondations, hypothèses de calcul, plans et marchés
+tab: G3 | Travaux, par l'entreprise | Étude et suivi d'exécution
+tab: G4 | Travaux, pour le maître d'ouvrage | Vérifier que le terrain réel est celui prévu
+tab: G5 | À tout moment | Diagnostic : désordre, réutilisation, expertise
+tab: = Les risques
+tab: Risque | Origine | Effet sur l'ouvrage
+tab: Retrait-gonflement | Argiles, saisons sèches et humides | Fissures des façades
+tab: Glissement de terrain | Pente trop forte, eau | Ruine totale
+tab: Effondrement de cavité | Dissolution, carrières | Fondations brusquement sans appui
+tab: Liquéfaction | Séisme et sable sous la nappe | Bâtiments qui basculent
+tab: Tassement différentiel | Sol hétérogène | Fissures, portes bloquées
+tab: Renard hydraulique | Eau qui s'infiltre vite | Érosion interne sous l'ouvrage
+tab: = Les essais en place
+tab: Essai | Ce qu'il donne
+tab: Pénétromètre statique (CPT) | Résistance de pointe $q_c$, frottement $f_s$, pression $u$, en continu
+tab: SPT, pénétromètre dynamique | Nombre de coups $N_{60}$, résistance $R_d$
+tab: Pressiomètre Ménard | Module $E_M$, pression limite $p_l$, pression de fluage $p_f$
+tab: Scissomètre | Cohésion non drainée $c_u$ des argiles molles
+tab: Lefranc, Lugeon, pompage, piézomètre | Perméabilité, niveau de la nappe
+pas: **Identifier** : cartes, archives, visite du site.
+pas: **Reconnaître** : tranchées et puits (3 à 10 m), sondages, essais en place, échantillons.
+pas: **Tester** au laboratoire : identification, puis mécanique.
+pas: **Dimensionner** avec des coefficients de sécurité, et améliorer le sol si besoin.
+pas: **Suivre** : tassomètres, inclinomètres, piézomètres, pendant et après les travaux.
+piege: Forage et sondage ne sont pas synonymes : le sondage comprend l'exploitation du forage.
+piege: G3 est faite par l'entreprise, G4 pour le maître d'ouvrage.
+piege: Le tassement qui abîme un bâtiment, c'est le **différentiel**, pas le total.
+q: Cite les quatre particularités du sol. :: Trois phases, hétérogène, non linéaire et dépendant du temps, sensible à l'eau.
+q: Quelle mission pour un bâtiment qui se fissure ? :: G5, le diagnostic.
+q: Quel essai donne $c_u$ en place dans une vase ? :: Le scissomètre.
+q: Quel sol peut se liquéfier ? :: Un sable saturé, sous la nappe, pendant un séisme.
+q: Pourquoi faut-il des échantillons intacts ? :: Pour les essais mécaniques (œdomètre, triaxial, cisaillement).

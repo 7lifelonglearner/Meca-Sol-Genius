@@ -1,4 +1,4 @@
-"""2/3. Met en page les chapitres et les fiches (A4) avec Chrome. Argument facultatif : ch3 es-proctor…"""
+"""2/3. Met en page les fiches d'essai (A4) avec Chrome. Argument facultatif : es-proctor…"""
 import asyncio,json,re,sys,base64,io,os,html
 from PIL import Image
 from playwright.async_api import async_playwright
@@ -42,26 +42,6 @@ FIT='''()=>{ const W=176*96/25.4+17*96/25.4, over=[];
  for(const b of document.querySelectorAll('.box,.ans,.cal')) if(b.offsetHeight>H*.34) b.classList.add('big');
  const bad=[]; for(const e of document.querySelectorAll('body *')){ if(e.closest('.katex')||e.closest('svg')||e.classList.contains('cov')) continue; const r=e.getBoundingClientRect(); if(r.right>W+3&&!e.closest('.cov')&&r.width>0) bad.push(e.tagName+'.'+e.className+' '+Math.round(r.right-W)); }
  return {over,bad:bad.slice(0,6),err:document.querySelectorAll('.katex-error').length}; }'''
-def chapter(c,pn):
-    n=c['n']; h=c['html']
-    m=re.match(r'<details class="srcs"><summary>.*?</summary>(.*?)</details>',h,re.S); src=m.group(1); h=h[m.end():]
-    h=re.sub(r'<details class="box box-demo"[^>]*><summary>(.*?)</summary>',lambda m:f'<div class="box box-demo"><div class="box-h">{m.group(1)}</div>',h,flags=re.S)
-    h=h.replace('</details>','</div>'); assert '<details' not in h
-    ans=[]
-    def st(m):
-        s=m.group(0); i=len(ans)+1
-        q=re.search(r'<div class="stop-h">(.*?)</div><div class="stop-act">',s,re.S).group(1); q=re.sub(r'<span class="stop-tag">STOP</span>\s*','',q)
-        a=re.search(r'<div class="stop-a" hidden>(.*?)<div class="stop-eval">',s,re.S).group(1); ans.append((q,a))
-        return f'<div class="stop" id="q{i}"><div class="stop-h"><span class="stop-tag">STOP {i}</span> {q}</div><p class="stop-r">Réponds par écrit, puis vérifie : <a href="#a{i}">réponse page {pn.get(f"a{i}","00")}</a></p></div>'
-    h=re.sub(r'<div class="stop" data-stop=.*?<div class="stop-eval">.*?</div>\s*</div>\s*</div>',st,h,flags=re.S); assert len(ans)==len(c['stops']),(n,len(ans),len(c['stops']))
-    assert 'stop-eval' not in h and '<button' not in h
-    h=re.sub(r'<img data-img="([^"]+)"[^>]*?alt="[^"]*">',lambda m:f'<img src="{jpg(m.group(1))}">',h); assert 'data-img' not in h
-    toc=[(t['id'],t['h']) for t in c['toc']]+[('reponses','Réponses aux points STOP'),('srcs','Sources du chapitre')]
-    T=''.join(f'<a href="#{i}"><span>{t}</span><b>{pn.get(i,"00")}</b></a>' for i,t in toc)
-    b=f'<p class="k">Mécanique des sols, cours du Pr Makhaly Ba (UFR SI) / <b>chapitre {n}</b>, terrain : {TER[n]}</p><h1>{c["title"]}</h1>'
-    b+=f'<p class="lead">Leçon complète, démonstrations développées. {len(ans)} points STOP pour te tester en cours de lecture, avec les réponses à la fin.</p><nav class="toc">{T}</nav>{h}'
-    b+=f'<section class="pg"><h2 id="reponses">Réponses aux points STOP</h2>'+''.join(f'<div class="ans" id="a{i}"><p>STOP {i}. {q}</p>{a}</div>' for i,(q,a) in enumerate(ans,1))+f'</section><h2 id="srcs">Sources du chapitre</h2><div class="srcs">{src}</div>'
-    return page(n,f'Mécanique des sols, chapitre {n} : {re.sub("<[^>]+>","",c["title"])}',f'Mécanique des sols, chapitre {n} : {html.unescape(re.sub("<[^>]+>","",c["title"]))}',b),toc+[(f'a{i}','') for i in range(1,len(ans)+1)]
 def essai(f,pn):
     n=f['ch'][0]; T=''.join(f'<a href="#{i}"><span>{t}</span><b>{pn.get(i,"00")}</b></a>' for i,t in f['toc'])
     ico=f'<svg viewBox="0 0 80 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">{f["ico"]}</svg>'
@@ -77,7 +57,7 @@ def dests(path,ids):
         t=pikepdf.NameTree(r.Names.Dests); [add(k,v) for k,v in t.items()]
     return {i:D.get(i) for i in ids},len(pdf.pages)
 async def main(only):
-    docs=[(f'ch{c["n"]}',(lambda c:(lambda pn:chapter(c,pn)))(c)) for c in d['chapters']]+[(f'es-{k}',(lambda f:(lambda pn:essai(f,pn)))(f)) for k,f in fi.items()]
+    docs=[(f'es-{k}',(lambda f:(lambda pn:essai(f,pn)))(f)) for k,f in fi.items()]
     if only: docs=[x for x in docs if x[0] in only]
     async with async_playwright() as p:
         b=await p.chromium.launch(channel='chrome',args=['--no-sandbox']); meta={}

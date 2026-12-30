@@ -1,0 +1,45 @@
+# Consolidation et tassements
+idee: Quand on charge une argile saturée, l'eau prend d'abord toute la charge. Puis elle s'échappe **lentement** par les pores minuscules, la charge passe aux grains, et le sol se tasse. Voilà la consolidation : dans un sable elle dure quelques minutes, dans une argile des années.
+idee: Deux questions donc : **de combien** (l'œdomètre et la courbe $e$ – $\log\sigma'$) et **en combien de temps** (le facteur temps $T_v$).
+fig: oedometre :: Courbe œdométrique. Avant $\sigma'_p$ le sol a déjà vu cette charge : il bouge peu. Après, il tasse vite.
+fig: isochrones :: Surpression de l'eau dans une couche drainée en haut et en bas. L'eau part d'abord près des bords.
+def: Tassement uniforme, différentiel :: Uniforme : gênant s'il est trop grand. **Différentiel** : inégal d'un appui à l'autre, c'est lui qui fissure.
+def: Consolidation primaire :: Départ de l'eau des vides sous la charge. La surpression $\Delta u$ tombe à zéro et $\sigma'$ augmente.
+def: Consolidation secondaire :: Réarrangement lent des grains (fluage), à contrainte effective constante, après la primaire.
+def: Contrainte de préconsolidation $\sigma'_p$ :: Plus grande contrainte effective verticale que le sol a supportée dans son histoire.
+def: Normalement consolidé (NC) :: $\sigma'_{v0}=\sigma'_p$ : le sol n'a jamais porté plus. Toute charge le fait tasser sur la courbe vierge.
+def: Surconsolidé (SC) :: $\sigma'_{v0}<\sigma'_p$ : il a porté plus dans le passé (érosion, glacier, excavation).
+def: Sous-consolidé :: $\sigma'_{v0}>\sigma'_p$ : il se tasse encore sous son propre poids (vases, remblais récents).
+def: Indices $C_c$ et $C_s$ :: Pentes de la courbe $e$ – $\log\sigma'$. $C_c$ : courbe vierge. $C_s$ : déchargement et rechargement, bien plus petite.
+def: Degré de consolidation $U$ :: Part du tassement final déjà faite au temps $t$. De 0 à 100 %.
+def: Distance de drainage $d$ :: Plus long trajet de l'eau pour sortir. Drainage par deux faces : $H/2$. Par une seule : $H$.
+for: Tassement total :: S_t=S_i+S_p+S_s :: Immédiat, primaire (le plus grand dans une argile), secondaire.
+for: Tassement et indice des vides :: \frac{\Delta h}{h_0}=\frac{\Delta e}{1+e_0} :: 
+for: Sol normalement consolidé :: s=H_0\,\frac{C_c}{1+e_0}\,\log\frac{\sigma'_{v0}+\Delta\sigma'}{\sigma'_{v0}} :: $\log$ décimal. Contraintes au **milieu** de la couche.
+for: Sol surconsolidé, au-delà de $\sigma'_p$ :: s=\frac{H_0}{1+e_0}\left[C_s\log\frac{\sigma'_p}{\sigma'_{v0}}+C_c\log\frac{\sigma'_{v0}+\Delta\sigma'}{\sigma'_p}\right] :: Si la contrainte finale reste sous $\sigma'_p$ : seulement $C_s$.
+for: Module œdométrique :: E_{oed}=\frac{\Delta\sigma'}{\Delta h/h}\qquad E_{oed}=\frac{1}{m_v} :: Il n'est pas constant.
+for: Coefficient de consolidation :: c_v=\frac{k\,E_{oed}}{\gamma_w} :: En m²/s.
+for: Temps :: T_v=\frac{c_v\,t}{d^2}\qquad t=\frac{T_v\,d^2}{c_v} :: $T_v$ sans unité.
+for: Degré de consolidation :: U=\frac{s_t}{s_\infty}=1-\frac{\Delta u}{\Delta u_i} :: Formule approchée : $U=\left(\dfrac{T_v^3}{T_v^3+0{,}5}\right)^{1/6}$.
+for: Mesurer $c_v$ :: c_v=\frac{0{,}197\,d^2}{t_{50}}\qquad c_v=\frac{0{,}848\,d^2}{t_{90}} :: $t_{50}$ : méthode de Casagrande (échelle $\log t$). $t_{90}$ : méthode de Taylor (échelle $\sqrt t$).
+for: Estimer $C_c$ :: C_c=0{,}009\,(w_L-10) :: $w_L$ en %. Une estimation, pas un essai.
+for: Drains verticaux :: 1-U=(1-U_v)(1-U_r) :: L'eau sort aussi sur les côtés : bien plus vite.
+tab: = $T_v$ selon $U$
+tab: $U$ (%) | 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 | 95 | 100
+tab: $T_v$ | 0,03 | 0,07 | 0,13 | 0,20 | 0,29 | 0,40 | 0,57 | 0,85 | 1,20 | 2,08
+pas: Découpe en couches, calcule $\sigma'_{v0}$ et $\Delta\sigma'$ au milieu de chacune.
+pas: Compare $\sigma'_{v0}$ et $\sigma'_p$ : NC ou SC ? Choisis la formule.
+pas: Additionne les tassements des couches.
+pas: Durée : trouve $d$ (où l'eau peut-elle sortir ?), lis $T_v$ pour ton $U$, puis $t=T_vd^2/c_v$.
+pas: Tassement à une date : $T_v\to U\to s_t=U\,s_\infty$.
+piege: Deux fois plus épais : **quatre fois** plus long.
+piege: $\sigma'_{v0}$ est une contrainte **effective** : $\gamma'$ sous la nappe.
+piege: Vérifie les unités de $c_v$ : 1 an $=3{,}15\cdot10^7$ s.
+piege: Prendre $d=H$ alors que la couche est drainée par ses deux faces.
+ex: Argile NC de 4 m, $e_0=1{,}2$, $C_c=0{,}5$, $\sigma'_{v0}=40$ et $\Delta\sigma'=60$ kPa : $s=4\times\dfrac{0{,}5}{2{,}2}\times\log\dfrac{100}{40}=\mathbf{0{,}36}$ **m**.
+ex+: Drainée par ses deux faces ($d=2$ m), $c_v=10^{-7}$ m²/s : $t_{90}=\dfrac{0{,}848\times2^2}{10^{-7}}=3{,}4\cdot10^7$ s, soit **environ 1,1 an**. Avec une seule face drainante : 4,3 ans.
+q: Pourquoi le sable tasse-t-il tout de suite ? :: Il est très perméable : l'eau s'échappe en quelques minutes.
+q: Que vaut $\Delta u$ juste après un chargement rapide ? :: $\Delta\sigma$ : l'eau porte toute la charge.
+q: $\sigma'_{v0}=60$ et $\sigma'_p=150$ kPa : type de sol et OCR ? :: Surconsolidé, OCR $=2{,}5$.
+q: Comment accélérer la consolidation ? :: Des drains verticaux, ou un préchargement.
+q: $T_v$ pour 50 % et pour 90 % ? :: 0,197 et 0,848.

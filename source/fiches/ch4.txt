@@ -1,0 +1,47 @@
+# L'état de contraintes
+idee: Dans un sol saturé, la charge est partagée entre les **grains** et l'**eau**. Seule la part des grains, la **contrainte effective**, serre le sol : c'est elle qui fait tasser et qui donne la résistance.
+idee: On calcule donc toujours trois profils avec la profondeur : le poids total $\sigma$, la pression de l'eau $u$, et leur différence $\sigma'$. Ensuite on ajoute ce qu'apportent les ouvrages.
+fig: profils :: Exemple du cours : 4 m de sable sec sur 6 m de sable saturé. $\sigma'$ change de pente à la nappe.
+fig: mohr_sol :: Facette dont la normale est à 35° de $\sigma_1$. Au centre du cercle, l'angle double.
+def: Contrainte totale $\sigma_v$ :: Poids de toutes les terres, eau comprise, au-dessus du point, par m².
+def: Pression interstitielle $u$ :: Pression de l'eau dans les pores. La même dans toutes les directions.
+def: Contrainte effective $\sigma'$ :: Part de la contrainte portée par le squelette solide. Elle commande les déformations et la résistance.
+def: Postulat de Terzaghi :: Contrainte totale = contrainte effective + pression de l'eau. L'eau ne reprend **aucun cisaillement** : $\tau'=\tau$.
+def: Convention de signe :: En mécanique des sols, la **compression est positive**. C'est l'inverse de la RDM.
+def: Plans et contraintes principaux :: Plans sans cisaillement. $\sigma_1$ (majeure) et $\sigma_3$ (mineure) y agissent.
+def: Méthode du pôle :: Par le point $\sigma_1$, trace la parallèle au plan où agit $\sigma_1$ : elle recoupe le cercle au pôle P. Par P, la parallèle à une facette donne sur le cercle l'état de cette facette.
+def: Coefficient $K_0$ :: Rapport $\sigma'_h/\sigma'_v$ dans un sol au repos.
+def: Rapport de surconsolidation OCR :: Plus grande contrainte effective subie dans le passé, divisée par la contrainte actuelle.
+def: Coefficient d'influence $I$ :: Part de la charge de surface qui arrive au point étudié. Entre 0 et 1.
+for: Profils au repos :: \sigma_v=\sum\gamma_i\,h_i\qquad u=\gamma_w\,h_w\qquad\sigma'_v=\sigma_v-u :: $\gamma_{sat}$ sous la nappe. $h_w$ : hauteur sous la nappe.
+for: Contrainte horizontale :: \sigma'_h=K_0\,\sigma'_v\qquad K_0\approx1-\sin\varphi' :: Puis $\sigma_h=\sigma'_h+u$. Surconsolidé : multiplie par $OCR^{\sin\varphi'}$.
+for: Sur une facette :: \sigma_\theta=\frac{\sigma_1+\sigma_3}{2}+\frac{\sigma_1-\sigma_3}{2}\cos2\theta\qquad\tau_\theta=\frac{\sigma_1-\sigma_3}{2}\sin2\theta :: $\theta$ : angle entre la normale à la facette et $\sigma_1$.
+for: Contraintes principales :: \sigma_{1,3}=\frac{\sigma_x+\sigma_y}{2}\pm\sqrt{\left(\frac{\sigma_x-\sigma_y}{2}\right)^2+\tau_{xy}^2} :: 
+for: Principe du calcul :: \sigma_z=\sigma_{v0}+\Delta\sigma_z\qquad\Delta\sigma_z=I\,q :: Surcharge nette sous une fondation : $q=q_0-\gamma D$.
+for: Charge ponctuelle (Boussinesq) :: \Delta\sigma_z=\frac{3Q}{2\pi z^2}\cos^5\theta=\frac{Q}{z^2}\,N :: Sous la charge : $N=0{,}477$.
+for: Sous le centre d'un cercle :: I=1-\left[\frac{1}{1+(R/z)^2}\right]^{3/2} :: 
+for: Méthode 2:1 :: \Delta\sigma_z=\frac{q\,B\,L}{(B+z)(L+z)} :: Approchée. La charge s'étale de 1 pour 2.
+tab: = Quel abaque pour quelle charge ?
+tab: Charge | Abaque | Entrées | $I$ maximal
+tab: Très étendue | aucun | $\Delta\sigma_z=q$ partout | 1
+tab: Cercle | Foster et Ahlvin | $z/R$ et $r/R$ | 1
+tab: Rectangle, sous un **coin** | Steinbrenner | $m=B/z$ et $n=L/z$ | 0,25
+tab: Remblai, demi-bande | Österberg | $a/z$ et $b/z$ | 0,50
+tab: Talus triangulaire | Fadum | $a/z$ et $b/z$ | 0,25
+tab: Forme quelconque | Newmark | nombre de carreaux $n$, $\Delta\sigma_z=I\,n\,q$ | selon l'abaque
+pas: Dessine la coupe avec les couches, la nappe et les cotes.
+pas: Calcule $\sigma_v$, $u$ et $\sigma'_v$ à **chaque changement** de couche et au niveau de la nappe, puis relie par des droites.
+pas: Ajoute $\Delta\sigma_z=I\,q$ au point voulu.
+pas: Rectangle : découpe pour que le point soit sous un **coin** commun. Au centre, 4 rectangles. Point extérieur : ajoute puis retranche.
+pas: Cercle effectif : décale le cercle total de $u$ vers la gauche, sans changer son rayon.
+piege: Ne retranche jamais $u$ à $\tau$ ni au déviateur.
+piege: L'eau au-dessus d'un sol inondé augmente $\sigma$ et $u$ autant : $\sigma'$ ne change pas.
+piege: $\sigma'$ n'est pas la pression au contact des grains, c'est une moyenne sur toute la surface.
+piege: L'abaque du rectangle donne la valeur sous un coin, pas sous le centre.
+ex: $\gamma_s=26{,}5$, $\gamma_w=10$ kN/m³, $e=0{,}75$ : $\gamma_d=15{,}1$ et $\gamma_{sat}=19{,}4$ kN/m³. À 10 m : $\sigma=4\times15{,}1+6\times19{,}4=\mathbf{177}$, $u=\mathbf{60}$, $\sigma'=\mathbf{117}$ **kPa**.
+ex: Semelle $2\times2$ m, $q=200$ kPa, à 2 m sous le centre : 4 carrés de 1 m, $m=n=0{,}5$, $I=0{,}084$, donc $\Delta\sigma_z=4\times0{,}084\times200=\mathbf{67}$ **kPa**. La méthode 2:1 donne $\dfrac{200\times4}{16}=50$ kPa.
+q: La nappe remonte. Que devient $\sigma'$ ? :: Elle diminue, donc la résistance du sol aussi.
+q: $\varphi'=30°$ : $K_0$ d'un sol normalement consolidé ? :: $1-0{,}5=0{,}5$.
+q: Sur le cercle, quel angle sépare deux facettes perpendiculaires ? :: 180° : elles sont diamétralement opposées.
+q: Remblai très étendu de 3 m à 20 kN/m³. $\Delta\sigma_z$ à 5 m ? :: 60 kPa, comme en surface.
+q: Que vaut $u$ juste au niveau de la nappe ? :: Zéro.

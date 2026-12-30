@@ -1,0 +1,46 @@
+# Le compactage : Proctor et CBR
+idee: Compacter, c'est chasser l'**air** des vides pour serrer les grains. Un sol trop sec frotte et ne se serre pas. Un sol trop humide a ses vides pleins d'eau, et l'eau ne se comprime pas. Entre les deux, il y a une teneur en eau idéale : l'**optimum Proctor**.
+idee: Le laboratoire donne cet optimum, le chantier doit atteindre au moins 95 % de la densité obtenue. Le **CBR** dit ensuite si le sol compacté portera la route.
+fig: proctor :: Courbe Proctor modifié du cours. Aucun point ne peut passer au-dessus de la courbe de saturation.
+def: Compactage :: Application d'une énergie au sol pour réduire son indice des vides.
+def: Optimum Proctor :: Sommet de la courbe $\gamma_d$ en fonction de $w$ : la teneur en eau $w_{opt}$ qui donne $\gamma_{d\,max}$.
+def: Versant sec, versant humide :: À gauche de l'optimum : ajouter de l'eau aide à serrer. À droite : l'eau prend la place des grains.
+def: Proctor normal, modifié :: Normal : pour les remblais. Modifié : énergie environ 4,5 fois plus grande, pour les routes et les pistes.
+def: Courbe de saturation :: Courbe $\gamma_d(w)$ pour un sol sans air ($S_r=1$). C'est l'enveloppe des courbes de compactage.
+def: Pourcentage d'air $A$ :: Volume d'air rapporté au volume **total**.
+def: Indice CBR :: Rapport, en %, entre la force qui enfonce un piston dans le sol et celle qui donne le même enfoncement dans un matériau de référence.
+def: CBR immédiat :: Sol compacté à sa teneur en eau naturelle, sans immersion. Il dit si les engins peuvent circuler sur le chantier.
+def: CBR après imbibition :: Sol compacté à l'optimum puis immergé 4 jours. Il donne la portance dans les mauvaises conditions.
+for: Poids volumique sec :: \gamma_d=\frac{\gamma}{1+w}=\frac{G_s\,\gamma_w}{1+e} :: $\gamma=P/V$ du moule. $G_s=\gamma_s/\gamma_w$. $w$ en décimal.
+for: Courbe de saturation :: \gamma_d=\frac{G_s\,\gamma_w}{1+w\,G_s} :: Pour $S_r<1$ : remplace $w\,G_s$ par $w\,G_s/S_r$.
+for: Avec le pourcentage d'air :: \gamma_d=\frac{\left(1-\frac{A}{100}\right)G_s\,\gamma_w}{1+w\,G_s} :: 
+for: Contrôle de chantier :: \gamma_{d\ \text{en place}}\ge0{,}95\,\gamma_{d\,max}\qquad w=w_{opt}\pm2\ \% :: Selon le cahier des charges, une condition ou les deux.
+for: Indice CBR :: CBR=\max\left(100\,\frac{F_{2{,}5}}{13{,}35}\ ;\ 100\,\frac{F_5}{19{,}95}\right) :: Forces en kN à 2,5 et 5 mm d'enfoncement.
+for: Indice de densité :: I_D=\frac{e_{max}-e}{e_{max}-e_{min}} :: Pour les sables propres, dont la courbe Proctor est plate.
+for: Eau d'arrosage :: V_{eau}=\frac{(w_{opt}-w_{nat})\,\gamma_d}{\gamma_w} :: Par m³ de sol. Déduite de la définition de $w$.
+tab: = Les deux essais Proctor
+tab: Essai | Dame | Chute | Couches | Coups par couche | Énergie
+tab: Normal | 2,49 kg | 30,5 cm | 3 | 25 (moule Proctor), 55 (CBR) | 0,59 kJ/dm³
+tab: Modifié | 4,54 kg | 45,7 cm | 5 | 25 (moule Proctor), 55 (CBR) | 2,71 kJ/dm³
+tab: = Quel engin pour quel sol ?
+tab: Engin | Sol
+tab: Rouleau lisse, plaque vibrante | Sables et graves
+tab: Rouleau à pieds de mouton | Sols fins (plus de 20 % de fines)
+tab: Compacteur à pneus | Sols grenus avec peu de fines
+pas: Compacte 5 ou 6 éprouvettes à des teneurs en eau croissantes, toujours avec la même énergie.
+pas: Pour chacune : $\gamma=P/V$, $w$ à l'étuve, puis $\gamma_d=\gamma/(1+w)$.
+pas: Trace $\gamma_d(w)$ et lis le sommet.
+pas: Ajoute la courbe de saturation : tous tes points doivent être dessous.
+pas: Sur chantier : mesure $\gamma_d$ en place (cône de sable, densitomètre à membrane) et divise par $\gamma_{d\,max}$.
+piege: C'est $\gamma_d$ qu'on porte sur la courbe, pas $\gamma$.
+piege: Plus d'énergie : $\gamma_{d\,max}$ monte et $w_{opt}$ **baisse**.
+piege: Moule Proctor pour les éléments de moins de 5 mm, moule CBR au-delà.
+piege: CBR : forces en kN, et on garde la plus grande des deux valeurs.
+ex: Moule de 948 cm³, sol humide 19,9 N, $w=14$ %, $\gamma_s=26{,}5$ kN/m³. $\gamma=\dfrac{19{,}9\cdot10^{-3}}{948\cdot10^{-6}}=21{,}0$ et $\gamma_d=\dfrac{21{,}0}{1{,}14}=\mathbf{18{,}4}$ **kN/m³**.
+ex+: $e=\dfrac{26{,}5}{18{,}4}-1=0{,}44$ et $S_r=\dfrac{0{,}14\times2{,}70}{0{,}44}=\mathbf{86\ \%}$. Sur la courbe de saturation, $\gamma_d$ vaudrait 19,2 : le point est bien dessous.
+ex: CBR : $F_{2{,}5}=6{,}0$ kN et $F_5=8{,}4$ kN donnent 44,9 et 42,1. Donc $CBR=\mathbf{45}$.
+q: Pourquoi la courbe redescend-elle après l'optimum ? :: Les vides sont presque pleins d'eau, qui prend la place des grains et ne peut pas s'échapper.
+q: On passe du Proctor normal au modifié : que font $\gamma_{d\,max}$ et $w_{opt}$ ? :: $\gamma_{d\,max}$ augmente, $w_{opt}$ diminue.
+q: $\gamma_{d\,max}=19{,}5$ et $\gamma_d$ en place $=18{,}7$ : accepté à 95 % ? :: Oui : $18{,}7/19{,}5=95{,}9$ %.
+q: Un point tombe au-dessus de la courbe de saturation. Que penser ? :: Erreur de mesure : c'est impossible.
+q: Quel essai pour la portance d'une couche de forme ? :: Le CBR.
